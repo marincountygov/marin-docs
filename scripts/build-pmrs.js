@@ -161,3 +161,6 @@ const searchBox = `<search class="doc-nav__search set-search" data-doc-search da
 fs.writeFileSync(path.join(ROOT, "pmrs/index.html"), page("Personnel Management Regulations", "The County of Marin's rules for personnel matters.",
   `<section class="hero pmr-hero"><h1>Personnel Management Regulations</h1><p class="lede">The County of Marin's rules for personnel matters.</p></section>${searchBox}<div class="docs-grid docs-grid--2" id="set-cards">${cards}</div><section>${heading("source", "Source")}<p><a href="${esc(source.url)}">${esc(source.name)}</a></p></section>`));
 console.log(`wrote pmrs/index.html and ${count} regulation pages`);
+
+// Every page carries the content and referrer policy from security.json; write it onto the pages just built.
+require('child_process').execFileSync('python3', [require('path').join(__dirname, 'sync-security-meta.py'), '--write'], { stdio: 'inherit' });

@@ -96,8 +96,9 @@ class PageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             copy = Path(temp) / "repo"
             (copy / "scripts").mkdir(parents=True)
-            for script in ("build-guide.js", "guide-schema.js", "doc-nav.js", "doc-pager.js", "shell-chrome.js"):
+            for script in ("build-guide.js", "guide-schema.js", "doc-nav.js", "doc-pager.js", "shell-chrome.js", "sync-security-meta.py"):
                 shutil.copy(ROOT / "scripts" / script, copy / "scripts" / script)
+            shutil.copy(ROOT / "security.json", copy / "security.json")
             shutil.copytree(ROOT / "guides", copy / "guides")
             result = subprocess.run(["node", "scripts/build-guide.js"], cwd=copy, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -115,8 +116,9 @@ class PageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             copy = Path(temp) / "repo"
             (copy / "scripts").mkdir(parents=True)
-            for script in ("build-guide.js", "guide-schema.js", "doc-nav.js", "doc-pager.js", "shell-chrome.js"):
+            for script in ("build-guide.js", "guide-schema.js", "doc-nav.js", "doc-pager.js", "shell-chrome.js", "sync-security-meta.py"):
                 shutil.copy(ROOT / "scripts" / script, copy / "scripts" / script)
+            shutil.copy(ROOT / "security.json", copy / "security.json")
             shutil.copytree(ROOT / "guides/schema", copy / "guides/schema")
             guide = copy / "guides/handbook"
             (guide / "source").mkdir(parents=True)
@@ -283,8 +285,9 @@ class PageTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         copy = Path(temp.name) / "repo"
         (copy / "scripts").mkdir(parents=True)
-        for script in ("build-pmrs.js", "doc-nav.js", "doc-pager.js", "doc-details.js", "shell-chrome.js"):
+        for script in ("build-pmrs.js", "doc-nav.js", "doc-pager.js", "doc-details.js", "shell-chrome.js", "sync-security-meta.py"):
             shutil.copy(ROOT / "scripts" / script, copy / "scripts" / script)
+        shutil.copy(ROOT / "security.json", copy / "security.json")
         (copy / "guides").mkdir()
         shutil.copy(ROOT / "guides" / "index.html", copy / "guides" / "index.html")
         shutil.copytree(ROOT / "pmrs" / "data", copy / "pmrs" / "data")
