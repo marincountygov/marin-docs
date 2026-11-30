@@ -574,3 +574,6 @@ for (const p of allPages) {
 }
 fs.writeFileSync(path.join(guideDir, "structured-data.json"), JSON.stringify(guideLd(built), null, 2) + "\n");
 console.log(`Wrote ${allPages.length} pages and structured-data.json to guides/${guideSlug}/`);
+
+// Every page carries the content and referrer policy from security.json; write it onto the pages just built.
+require('child_process').execFileSync('python3', [require('path').join(__dirname, 'sync-security-meta.py'), '--write'], { stdio: 'inherit' });
