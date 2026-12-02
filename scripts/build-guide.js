@@ -19,7 +19,7 @@ const path = require("path");
 const { validate } = require("./guide-schema.js");
 const { renderDocNav } = require("./doc-nav.js");
 const { renderDocPager } = require("./doc-pager.js");
-const { shellBody, bodyAttrs, homeScript } = require("./shell-chrome.js");
+const { shellBody, bodyAttrs } = require("./shell-chrome.js");
 
 const repoRoot = path.join(__dirname, "..");
 const guidesDir = repoRoot;
@@ -551,7 +551,7 @@ function pageShell(p, built) {
     : `<div class="doc-layout">${renderOutline(p)}<article class="content"><h1 class="doc-title">${esc(title)}</h1><p class="doc-description">${esc(built.description)}</p><p class="doc-updated">Updated recently</p>${renderDocActions(p)}\n${built.body}\n${renderPager(p)}</article>${toc}</div>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Marin Docs</title><link rel="icon" type="image/svg+xml" href="${FAVICON}"><meta name="description" content="${esc(built.description.slice(0, 300))}"><link rel="stylesheet" href="../docs.css"></head><body${bodyAttrs(depth)}>` +
     shellBody(depth, mainInner) +
-    `<script type="application/ld+json">${ld.replace(/</g, "\\u003c")}</script><script src="../vendor/marinos/marinos.js" defer></script><script src="../doc-actions.js" defer></script>${homeScript(depth)}</body></html>`;
+    `<script type="application/ld+json">${ld.replace(/</g, "\\u003c")}</script><script src="../vendor/marinos/marinos.js" defer></script><script src="../doc-actions.js" defer></script></body></html>`;
 }
 
 const built = new Map(allPages.map((p) => [p, buildPage(p, { box: isMember(p) })]));
