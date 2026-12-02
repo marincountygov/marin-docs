@@ -1,12 +1,12 @@
 # Marin Docs
 
-Marin Docs is the County of Marin documentation hub. It uses the MarinOS Docs shell from `marin-ui` and holds two collections: standard operating procedures and Guides.
+Marin Docs is the County of Marin operational information hub. It uses the MarinOS Docs shell from `marin-ui`. The home page lists the Personnel Management Regulations and the Engage Marin Playbook. The standard operating procedures (`sop/`) and the Public Engagement Plan (`guides/public-engagement-plan/`) are hidden: their pages stay in place and open by address, but the home page and its search do not list them (`HIDDEN_SOPS` and `HIDDEN_GUIDES` in `scripts/build-search-index.js`).
 
 ## Structure
 
 - `index.html`: documentation landing page
 - `sop/`: SOP collection, HTML documents, JSON-LD, and source files
-- `guides/`: longer, multi-section reference documents — see "Guides" below
+- `guides/`: has no list page (`guides/index.html` forwards to the home page); longer, multi-section reference documents — see "Guides" below
 - `search/`, `organization/`, `service-areas/`, `programs/` and `places/`: forwarding pages only. These moved to [Marin Software](https://github.com/marincountygov/marin-software), [Marin Jobs](https://github.com/marincountygov/marin-jobs) and [Marin Pulse](https://github.com/marincountygov/marin-pulse); the old addresses forward to them
 - `vendor/`: the installed MarinOS App Shell (`vendor/marinos/`) and its fonts and icons
 - root-level document stubs: compatibility redirects for URLs that existed before the SOP collection moved
@@ -22,7 +22,7 @@ Like `sop/`, there is no generator: each guide page (`guides/<guide-slug>/*.html
 
 Source PDFs are not stored in this repo. Each one is recorded in `marin-data/sources.json`. If a PDF has a public County URL, link that URL from every page's `.doc-actions` ("Download PDF"). If it is marked internal, do not store it here or link to it.
 
-Add a new guide by: adding its pages under a new `guides/<guide-slug>/` folder, adding a card to `guides/index.html`, and adding an entry to `guides/guides.json` (a lightweight `schema.org ItemList`, structured exactly like `sop/sops.json` — not read by any page's JS, just a structured-data companion).
+Add a new guide by: adding its pages under a new `guides/<guide-slug>/` folder, adding a card to the home page (`index.html`), and adding an entry to `guides/guides.json` (a lightweight `schema.org ItemList`, structured exactly like `sop/sops.json` — not read by any page's JS, just a structured-data companion).
 
 ### Structured guides
 
@@ -32,7 +32,7 @@ A guide built from data instead of hand-written HTML (`guides/engage-marin/` is 
 1. Create `guides/<slug>/source/<name>.md` and `guides/<slug>/data/guide.json`. The config is checked against [`guides/schema/guide.schema.json`](guides/schema/guide.schema.json), which documents every setting; the build stops with a plain message when it does not match.
 2. Markdown rules: an H2 is a page, an H3 is a section of that page (and an entry in "On this page"); paragraphs, bullet and numbered lists, tables, `- [ ]` checklists, bold, italics and links keep their shape. A first H1 and `---` lines are ignored. The first paragraph of a page is its description.
 3. The config needs `slug`, `name`, `description`, `audience`, `publisher`, `baseUrl`, `source` and `groups` (the left menu: every page, in reading order). Everything else is optional: `indexPage` and `titles` (which H2 is the home page, and renaming pages), `split` (an H3 becomes its own page), `home` (sections of linked pages on the home page; without it the home page lists the groups), `lifecycle` (an ordered process: each step gets a landing page and a numbered bar above its pages), `pages` (a page's lifecycle step, limits, links), `specs` and `specsPage` (content limits, each tied to the sentence that states it), `terms` (key terms for the data), `links` and `linkPages` (pages of named links, such as Links and Learn), and `labels`.
-4. Add the guide's card to `guides/index.html` and its entry to `guides/guides.json` by hand.
+4. Add the guide's card to `index.html` and its entry to `guides/guides.json` by hand.
 
 Each page's Link, Copy and Download buttons carry only what to do (`data-action="share"`, `data-copy-format`, `data-download-format`); `guides/guide-actions.js` builds the page's text, HTML and Markdown and passes them to the shell's `marinCopyRich`, `marinCopyText` and `marinDownload`. Copy and Download list Text, HTML, Markdown; Download adds the page's JSON and the whole guide's JSON.
 

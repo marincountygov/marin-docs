@@ -40,8 +40,8 @@ const definedIn = (t) => {
 };
 const referenceGroup = (current) => ({ name: "Reference", items: [{ label: "Glossary", href: "glossary.html", current }] });
 
-// The page chrome is the one of the guides list: its head (the icon and the shared styles) and the MarinOS shell (scripts/shell-chrome.js).
-const base = fs.readFileSync(path.join(ROOT, "guides/index.html"), "utf8");
+// The page chrome is the one of the home page: its head (the icon and the shared styles) and the MarinOS shell (scripts/shell-chrome.js).
+const base = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
 const head = (title, description) => base.slice(0, base.indexOf("<title>")) + `<title>${esc(title)} | Marin Docs</title>` +
   base.slice(base.indexOf("</title>") + 8, base.indexOf("<meta name=\"description\"")).replace(/<link rel="stylesheet"[^>]*>/, "") +
   `<meta name="description" content="${esc(description)}"><link rel="stylesheet" href="../guides/styles.css"></head><body${bodyAttrs(1)}>`;
