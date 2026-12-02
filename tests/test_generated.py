@@ -230,6 +230,14 @@ class PageTests(unittest.TestCase):
         self.assertFalse([e for e in index["entries"] if e["k"] == "SOP" or "public-engagement-plan" in e["h"]])
         self.assertFalse([s["src"] for s in index["sets"] if s["kind"] == "SOP" or "public-engagement-plan" in s["src"]])
 
+    def test_the_shared_stylesheet_imports_files_that_exist(self):
+        """docs.css pulls in the shell styles and the navigation styles; a wrong path leaves every document set unstyled."""
+        css = ROOT / "docs.css"
+        imports = re.findall(r'@import url\("([^"]+)"\)', css.read_text(encoding="utf-8"))
+        self.assertTrue(imports)
+        for target in imports:
+            self.assertTrue((css.parent / target).resolve().is_file(), f"docs.css imports {target}, which does not exist")
+
     def test_search_files_are_current(self):
         result = subprocess.run(["node", str(ROOT / "scripts" / "build-search-index.js"), "--check"], capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
