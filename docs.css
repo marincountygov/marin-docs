@@ -7,8 +7,9 @@
    --docs-max-width (1180px) gives, and widening only .page while leaving the
    header/footer at the old width would reintroduce a header/content
    misalignment bug fixed elsewhere in this codebase. */
-.header-inner,
-.footer-inner,
+.app-header__inner,
+.app-footer__inner,
+.app-footer__feedback,
 .page {
   max-width: 1440px;
 }
