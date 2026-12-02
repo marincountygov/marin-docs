@@ -284,3 +284,28 @@ nav.doc-steps a,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* The steps page: the title above the steps, and the plain list of reference pages under them. */
+.doc-steps-intro {
+  margin: 0 0 1.5rem;
+}
+
+.steps-reference {
+  margin: 0.25rem 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.steps-reference li {
+  margin: 0;
+  padding: 0;
+}
+
+.steps-reference a {
+  display: block;
+  padding: 0.35rem 0;
+}
+
+.step-part {
+  margin: 1.25rem 0 0;
+}
