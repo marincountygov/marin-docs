@@ -13,8 +13,8 @@
   if (!box || !input || !statusEl || !resultsEl || !grid) return;
   box.hidden = false;
 
-  const KINDS = ["SOP", "Guide", "PMR", "Organization", "Program", "Place", "Service", "Person"];
-  const PLURAL = { SOP: "Standard operating procedures", Guide: "Guides", PMR: "Personnel Management Regulations", Organization: "Organizations", Program: "Programs", Place: "Places", Service: "Services", Person: "People" };
+  const KINDS = ["Guide", "PMR", "Organization", "Program", "Place", "Service", "Person"];
+  const PLURAL = { Guide: "Engage Marin Playbook", PMR: "Personnel Management Regulations", Organization: "Organizations", Program: "Programs", Place: "Places", Service: "Services", Person: "People" };
   const SHOWN = 60; // the most results listed; the count says how many there are
   const plain = (text) => String(text || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const words = (text) => window.marinSearchWords(text);

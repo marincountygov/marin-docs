@@ -30,7 +30,6 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "phase": { "type": "string", "description": "Heading of the list on a lifecycle landing page. Default: In this phase." },
         "limits": { "type": "string", "description": "Heading of the limits table on a page. Default: Limits." },
         "training": { "type": "string", "description": "Label on a training example. Default: Training example." },
         "links": { "type": "string", "description": "Heading of a page's links section. Default: Links." }
@@ -85,9 +84,7 @@
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
               "title": { "type": "string", "minLength": 1 },
-              "pages": { "type": "array", "items": { "type": "string" }, "description": "Page titles to list." },
-              "lifecycle": { "type": "boolean", "description": "List the lifecycle steps, each with the sentence for the step." },
-              "source": { "type": "string", "description": "The H3 on the home page whose paragraphs open this section." }
+              "pages": { "type": "array", "items": { "type": "string" }, "description": "Page titles to list." }
             }
           }
         }
@@ -97,10 +94,9 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["label", "source", "steps"],
-      "description": "An ordered process. Each step gets a landing page (its sentence and the pages of that phase) and a place in the numbered bar above every page of the process.",
+      "description": "An ordered process. The guide's home page is one page in the shared steps layout, with a step for each stage; the pages that name a stage (pages.<slug>.stage) are boxes inside that step, and the other pages stay pages of their own, listed under the steps. The old address of a step or of a page that became a box forwards to it.",
       "properties": {
-        "layout": { "type": "string", "enum": ["pages", "steps"], "description": "\"pages\" (the default): each step has a landing page and a numbered bar runs above the pages. \"steps\": the whole process is one page in the shared steps layout, and the pages that belong to a step (pages.<slug>.stage) become boxes inside it; each step's page value is then the step's anchor." },
-        "label": { "type": "string", "description": "Name of the bar for assistive technology, for example Engagement lifecycle." },
+        "label": { "type": "string", "description": "Name of the process, for example Engagement lifecycle." },
         "source": { "type": "string", "description": "The H2 that holds the numbered list of steps, each \"**Name.** sentence\"." },
         "steps": {
           "type": "array",
@@ -109,7 +105,7 @@
             "type": "object",
             "additionalProperties": false,
             "required": ["stage", "page"],
-            "properties": { "stage": { "type": "string", "description": "The step's name, as written in the numbered list." }, "page": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "The slug of the step's landing page." } }
+            "properties": { "stage": { "type": "string", "description": "The step's name, as written in the numbered list." }, "page": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "description": "The step's address on the home page (#slug), and the name of its old page, which forwards." } }
           }
         }
       }
@@ -119,7 +115,6 @@
       "additionalProperties": false,
       "properties": {
         "stage": { "type": "string", "description": "The lifecycle step this page belongs to." },
-        "lifecycle": { "type": "boolean", "description": "Show the numbered bar with no step marked." },
         "links": { "type": "array", "items": { "type": "string" }, "description": "Keys of links to list on the page." },
         "specs": { "type": "array", "items": { "type": "string" }, "description": "Ids of content limits to show on the page." },
         "training": { "type": "boolean", "description": "Label the page a training example, using the sentence that begins \"*These examples\"." }

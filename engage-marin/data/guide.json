@@ -78,8 +78,7 @@
         "stage": "Close",
         "page": "close"
       }
-    ],
-    "layout": "steps"
+    ]
   },
   "pages": {
     "ready-to-start": {
@@ -89,9 +88,6 @@
       "links": [
         "platform"
       ]
-    },
-    "how-it-works": {
-      "lifecycle": true
     },
     "campaigns": {
       "stage": "Create",
@@ -158,9 +154,6 @@
       "links": [
         "guidelines"
       ]
-    },
-    "index": {
-      "lifecycle": true
     },
     "set-themes": {
       "stage": "Organize"
@@ -355,7 +348,6 @@
     }
   ],
   "labels": {
-    "phase": "In this phase",
     "limits": "Limits",
     "training": "Training example",
     "links": "Links"

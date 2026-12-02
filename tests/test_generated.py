@@ -255,6 +255,13 @@ class PageTests(unittest.TestCase):
                 listed.append(page)
         return listed
 
+    def test_hidden_pages_ask_search_engines_to_skip_them(self):
+        """The SOPs and the Public Engagement Plan stay reachable by address but carry noindex."""
+        pages = [*(ROOT / "sop").rglob("*.html"), *(ROOT / "public-engagement-plan").glob("*.html")]
+        self.assertGreater(len(pages), 20)
+        for page in pages:
+            self.assertIn('<meta name="robots" content="noindex">', page.read_text(encoding="utf-8"), f"{page.relative_to(ROOT)}: noindex")
+
     def test_hidden_collections_are_in_no_list(self):
         """The SOPs and the Public Engagement Plan are hidden: their pages stay, but no search list names them."""
         index = json.loads((ROOT / "search-index.json").read_text(encoding="utf-8"))
