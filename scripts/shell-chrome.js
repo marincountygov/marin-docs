@@ -1,6 +1,6 @@
 // The MarinOS shell around every page of Marin Docs below the home page (guides, PMRs, SOPs): the shell header (the app's name and
-// its About and Updates), the page's content as the default tab, the About, Security and Updates sections, the shell footer and the
-// feedback button. It is what Marin Budget does on its inner pages, and what the Marin Docs home page has. There is no breadcrumb.
+// its About and Updates), the page's content as the default tab, the About, Security and Updates sections, and the shell footer,
+// which holds the feedback link. It is what Marin Budget does on its inner pages, and what the Marin Docs home page has.
 //
 //   shellBody(depth, contentHtml)   the markup from the skip link to the feedback button, for a page `depth` folders below the root
 //
