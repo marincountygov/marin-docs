@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// guides/<slug>/*.html is generated from a guide's Markdown (guides/<slug>/source/*.md) plus the small structured-data
-// config next to it (guides/<slug>/data/guide.json, checked against guides/schema/guide.schema.json). It does not edit
+// <slug>/*.html is generated from a guide's Markdown (<slug>/source/*.md) plus the small structured-data
+// config next to it (<slug>/data/guide.json, checked against schema/guide.schema.json). It does not edit
 // itself: change the source or the config, then re-run
 //
 //   node scripts/build-guide.js            every guide that has a data/guide.json
@@ -11,7 +11,7 @@
 // The Markdown is the source of the words (an H2 is a page, an H3 a section, lists, numbered steps, tables and checklists
 // keep their shape). The config names what is structured: the page order and groups, an optional lifecycle with a landing
 // page for each step, content limits (specs), key terms and links. Besides the pages this writes
-// guides/<slug>/structured-data.json (the whole guide as JSON-LD) and puts a JSON-LD block in each page. A spec or
+// <slug>/structured-data.json (the whole guide as JSON-LD) and puts a JSON-LD block in each page. A spec or
 // term whose quoted text is no longer in the Markdown stops the build, so the data cannot drift from the words.
 
 const fs = require("fs");
@@ -22,7 +22,7 @@ const { renderDocPager } = require("./doc-pager.js");
 const { toShell } = require("./shell-chrome.js");
 
 const repoRoot = path.join(__dirname, "..");
-const guidesDir = path.join(repoRoot, "guides");
+const guidesDir = repoRoot;
 const guideSlug = process.argv[2];
 
 if (!guideSlug) {
@@ -41,11 +41,11 @@ const guideDir = path.join(guidesDir, guideSlug);
 const config = JSON.parse(fs.readFileSync(path.join(guideDir, "data", "guide.json"), "utf8"));
 const schemaErrors = validate(JSON.parse(fs.readFileSync(path.join(guidesDir, "schema", "guide.schema.json"), "utf8")), config);
 if (schemaErrors.length) {
-  console.error(`build-guide: guides/${guideSlug}/data/guide.json does not match guides/schema/guide.schema.json:\n  ${schemaErrors.join("\n  ")}`);
+  console.error(`build-guide: ${guideSlug}/data/guide.json does not match schema/guide.schema.json:\n  ${schemaErrors.join("\n  ")}`);
   process.exit(1);
 }
 if (config.slug !== guideSlug) {
-  console.error(`build-guide: guides/${guideSlug}/data/guide.json says slug "${config.slug}"`);
+  console.error(`build-guide: ${guideSlug}/data/guide.json says slug "${config.slug}"`);
   process.exit(1);
 }
 const markdown = fs.readFileSync(path.resolve(guideDir, "data", config.source), "utf8");
@@ -271,7 +271,7 @@ function specsTable(ids) {
 // the page belongs to carries aria-current="step". Every step is a link to its landing page, except on that landing page
 // itself, where it is plain text because a link to the page you are on does nothing.
 function renderLifecycle(current, slug) {
-  return `<nav class="guide-lifecycle" aria-label="${esc(LIFECYCLE_LABEL)}"><ol>${LIFECYCLE
+  return `<nav class="doc-steps" aria-label="${esc(LIFECYCLE_LABEL)}"><ol>${LIFECYCLE
     .map(({ stage, page }) => {
       const isCurrent = stage === current;
       if (isCurrent && page === slug) return `<li><span aria-current="step">${esc(stage)}</span></li>`;
@@ -285,7 +285,7 @@ function renderLifecycle(current, slug) {
 function renderOutline(active) {
   return renderDocNav({
     label: "Guide outline",
-    search: { src: "search.json", script: "../../doc-search.js" },
+    search: { src: "search.json", script: "../doc-search.js" },
     groups: groups.map((g) => ({ name: g.name, items: g.pages.map((p) => ({ label: p.title, href: fileFor(p.slug), current: p === active })) })),
   });
 }
@@ -548,16 +548,16 @@ function guideLd(builtPages) {
 function pageShell(p, built) {
   const breadcrumb =
     p.slug === "index"
-      ? `<a href="../../index.html">Marin Docs</a> <span aria-hidden="true">/</span> <a href="../index.html">Guides</a> <span aria-hidden="true">/</span> ${esc(config.name)}`
-      : `<a href="../../index.html">Marin Docs</a> <span aria-hidden="true">/</span> <a href="../index.html">Guides</a> <span aria-hidden="true">/</span> <a href="index.html">${esc(config.name)}</a> <span aria-hidden="true">/</span> ${phaseOf(p) ? `<a href="${fileFor(phaseOf(p).slug)}">${esc(phaseOf(p).title)}</a> <span aria-hidden="true">/</span> ` : ""}${esc(p.title)}`;
+      ? `<a href="../index.html">Marin Docs</a> <span aria-hidden="true">/</span> ${esc(config.name)}`
+      : `<a href="../index.html">Marin Docs</a> <span aria-hidden="true">/</span> <a href="index.html">${esc(config.name)}</a> <span aria-hidden="true">/</span> ${phaseOf(p) ? `<a href="${fileFor(phaseOf(p).slug)}">${esc(phaseOf(p).title)}</a> <span aria-hidden="true">/</span> ` : ""}${esc(p.title)}`;
   const toc = built.toc.length
     ? `<aside class="toc" aria-label="On this page"><h2>On this page</h2><ul>${built.toc.map((t) => `<li><a href="#${t.id}">${esc(t.label)}</a></li>`).join("")}</ul></aside>`
     : "";
   const title = p.slug === "index" ? config.name : p.title;
   const ld = JSON.stringify({ "@context": "https://schema.org", ...pageLd(p, built) });
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Marin Docs</title><link rel="icon" type="image/svg+xml" href="${FAVICON}"><meta name="description" content="${esc(built.description.slice(0, 300))}"><link rel="stylesheet" href="../styles.css"></head><body><a class="skip-link" href="#main">Skip to main content</a>${BANNER}<header class="site-header"><div class="header-inner"><span class="docs-brand-icon" aria-hidden="true">${DOC_ICON}</span><nav class="breadcrumb-nav" aria-label="Breadcrumb">${breadcrumb}</nav></div></header><main id="main" class="page" tabindex="-1">${LIFECYCLE.length && (p.slug === "index" || built.stage || pageConfig(p).lifecycle) ? renderLifecycle(built.stage, p.slug) : ""}<div class="guide-layout">${renderOutline(p)}<article class="content"><h1 class="doc-title">${esc(title)}</h1><p class="doc-description">${esc(built.description)}</p><p class="doc-updated">Updated recently</p>${renderDocActions(p)}
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Marin Docs</title><link rel="icon" type="image/svg+xml" href="${FAVICON}"><meta name="description" content="${esc(built.description.slice(0, 300))}"><link rel="stylesheet" href="../docs.css"></head><body><a class="skip-link" href="#main">Skip to main content</a>${BANNER}<header class="site-header"><div class="header-inner"><span class="docs-brand-icon" aria-hidden="true">${DOC_ICON}</span><nav class="breadcrumb-nav" aria-label="Breadcrumb">${breadcrumb}</nav></div></header><main id="main" class="page" tabindex="-1">${LIFECYCLE.length && (p.slug === "index" || built.stage || pageConfig(p).lifecycle) ? renderLifecycle(built.stage, p.slug) : ""}<div class="doc-layout">${renderOutline(p)}<article class="content"><h1 class="doc-title">${esc(title)}</h1><p class="doc-description">${esc(built.description)}</p><p class="doc-updated">Updated recently</p>${renderDocActions(p)}
 ${built.body}
-${renderPager(p)}</article>${toc}</div></main>${FOOTER}<script type="application/ld+json">${ld.replace(/</g, "\\u003c")}</script><script src="../../vendor/marinos/marinos.js" defer></script><script src="../guide-actions.js" defer></script></body></html>`;
+${renderPager(p)}</article>${toc}</div></main>${FOOTER}<script type="application/ld+json">${ld.replace(/</g, "\\u003c")}</script><script src="../vendor/marinos/marinos.js" defer></script><script src="../doc-actions.js" defer></script></body></html>`;
 }
 
 const built = new Map(allPages.map((p) => [p, buildPage(p)]));
@@ -573,7 +573,7 @@ for (const p of allPages) {
   fs.writeFileSync(file, toShell(out, path.relative(path.join(__dirname, ".."), file).split(path.sep).join("/")));
 }
 fs.writeFileSync(path.join(guideDir, "structured-data.json"), JSON.stringify(guideLd(built), null, 2) + "\n");
-console.log(`Wrote ${allPages.length} pages and structured-data.json to guides/${guideSlug}/`);
+console.log(`Wrote ${allPages.length} pages and structured-data.json to ${guideSlug}/`);
 
 // Every page carries the content and referrer policy from security.json; write it onto the pages just built.
 require('child_process').execFileSync('python3', [require('path').join(__dirname, 'sync-security-meta.py'), '--write'], { stdio: 'inherit' });
