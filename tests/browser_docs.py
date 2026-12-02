@@ -135,7 +135,7 @@ def check_engage_marin(browser, base):
     page = context.new_page()
     problems = []
     page.on("pageerror", lambda e: problems.append(str(e)))
-    url = base + "engage-marin/before-launch.html"
+    url = base + "engage-marin/moderation.html"
     page.goto(url)
     page.wait_for_selector("[data-action=share]")
     require(page.get_attribute("[data-action=share]", "data-icon") == "link" and page.get_attribute("[data-action=share]", "aria-label") == "Copy link", "Engage Marin: the link button is Copy link with the link icon")
@@ -152,14 +152,14 @@ def check_engage_marin(browser, base):
     page.click("[data-copy-format=text]")
     page.wait_for_function("() => document.querySelector('.doc-action-status').textContent.includes('Copied rich text')")
     html = page.evaluate("async () => { const [item] = await navigator.clipboard.read(); return await (await item.getType('text/html')).text(); }")
-    require(html.startswith("<h1>Before launch</h1>") and "style=" not in html and "class=" not in html and "<strong" not in html, f"Engage Marin: rich copy is clean HTML: {html[:120]}")
+    require(html.startswith("<h1>Moderation</h1>") and "style=" not in html and "class=" not in html and "<strong" not in html, f"Engage Marin: rich copy is clean HTML: {html[:120]}")
     page.click("button[aria-controls=copy-panel]")
     page.click("[data-copy-format=markdown]")
     page.wait_for_function("() => document.querySelector('.doc-action-status').textContent.includes('Copied Markdown')")
-    require(page.evaluate("navigator.clipboard.readText()").startswith("# Before launch\n\nReview the public experience") and "- [ ] We know what we want to learn." in page.evaluate("navigator.clipboard.readText()"), "Engage Marin: Markdown copy")
+    require(page.evaluate("navigator.clipboard.readText()").startswith("# Moderation\n\nEngage Marin uses automated tools"), "Engage Marin: Markdown copy")
     page.click("button[aria-controls=download-panel]")
     require(page.locator("#download-panel button").all_text_contents() == ["Text", "HTML", "Markdown", "JSON (this page)", "JSON (whole guide)", "Print or save as PDF"], "Engage Marin: Download options")
-    for fmt, name in (("text", "before-launch.txt"), ("html", "before-launch.html"), ("markdown", "before-launch.md"), ("json", "before-launch.json"), ("guide-json", "engage-marin-structured-data.json")):
+    for fmt, name in (("text", "moderation.txt"), ("html", "moderation.html"), ("markdown", "moderation.md"), ("json", "moderation.json"), ("guide-json", "engage-marin-structured-data.json")):
         page.click("button[aria-controls=download-panel]") if page.is_hidden("#download-panel") else None
         with page.expect_download() as info:
             page.click(f"[data-download-format={fmt}]")
@@ -171,7 +171,7 @@ def check_engage_marin(browser, base):
 def check_pager(browser, base):
     """Previous has its arrow to the left of the text, and Next has its arrow to the right."""
     page = browser.new_page(viewport={"width": 1200, "height": 900})
-    page.goto(base + "engage-marin/campaigns.html")
+    page.goto(base + "engage-marin/moderation.html")
     prev = page.locator(".doc-pager__prev .doc-pager__direction")
     nxt = page.locator(".doc-pager__next .doc-pager__direction")
     require(prev.evaluate("el => el.firstElementChild && el.firstElementChild.tagName") == "svg" and prev.inner_text().strip() == "Previous", "Pager: Previous has the arrow to the left of its text")
@@ -182,57 +182,51 @@ def check_pager(browser, base):
     page.close()
 
 
-def check_lifecycle(browser, base):
-    """The lifecycle is drawn above the page, not inside it; the current step is not a link, and each step works."""
+def check_steps(browser, base):
+    """The Playbook is one page in the shell's steps layout: the steps in the left column, one at a time, with the shell's Next and Previous.
+    The old step and box addresses forward to it, and the pages outside the process keep the document layout."""
     page = browser.new_page(viewport={"width": 1200, "height": 900})
+    problems = []
+    page.on("pageerror", lambda e: problems.append(str(e)))
+    page.goto(base + "engage-marin/index.html")
+    require(page.locator("h1.doc-title").inner_text() == "Engage Marin Playbook" and "Quick start" not in page.inner_text("body"), "Steps: the page is the Playbook")
+    labels = page.locator("nav.steps[data-steps] li a .step-name").all_inner_texts()
+    require(labels == ["1. Plan", "2. Create", "3. Partner", "4. Launch", "5. Monitor", "6. Organize", "7. Update", "8. Close"], f"Steps: the eight steps in order: {labels}")
+    require(page.locator("nav.steps a[aria-current=step] .step-name").inner_text() == "1. Plan" and page.locator("section.step:visible").count() == 1, "Steps: the first step is current and is the only one shown")
+    page.click("nav.steps a:has-text('Partner')")
+    require(page.url.endswith("#partner") and page.locator("nav.steps a[aria-current=step] .step-name").inner_text() == "3. Partner", "Steps: choosing a step opens it and marks it")
+    require(page.locator("nav.steps a:has-text('Plan') .step-state").inner_text() == "Completed" and page.locator("nav.steps a:has-text('Close') .step-state").inner_text() == "Up next", "Steps: the steps before are completed and the ones after are up next")
+    boxes = page.locator("section.step:visible .step-box h3").all_inner_texts()
+    require(boxes == ["Why partners matter", "Community partners"], f"Steps: the pages of the step are its boxes: {boxes}")
+    require(page.locator(".steps-toc-holder a").all_inner_texts() and "Community partners" in " ".join(page.locator(".steps-toc-holder a").all_inner_texts()), "Steps: On this page lists the boxes")
+    page.click("section.step:visible .steps-pager [data-next-step]")
+    require(page.url.endswith("#launch"), f"Steps: Next goes to the next step: {page.url}")
     page.goto(base + "engage-marin/campaigns.html")
-    require(page.locator("article.content .doc-steps").count() == 0 and page.locator("#start > nav.doc-steps").count() == 1, "Lifecycle: it sits above the page, outside the content box")
-    require(page.locator(".doc-steps li").all_inner_texts() == ["Plan", "Create", "Partner", "Launch", "Monitor", "Organize", "Update", "Close"], "Lifecycle: the eight steps in order")
-    require(page.locator(".doc-steps [aria-current=step]").all_inner_texts() == ["Create"] and page.locator(".doc-steps a[aria-current=step]").count() == 1, "Lifecycle: on a page of a phase, its step is marked and links to the phase's landing page")
-    require(page.locator(".doc-steps a").count() == 8, "Lifecycle: every step is a link")
-    # Every step goes to a landing page of its own for that phase, never to one of the phase's pages.
-    hrefs = page.locator(".doc-steps a").evaluate_all("els => els.map((e) => e.getAttribute('href'))")
-    require(hrefs == ["plan.html", "create.html", "partner.html", "launch.html", "monitor.html", "organize.html", "update.html", "close.html"], f"Lifecycle: each step goes to its own landing page: {hrefs}")
-    page.click(".doc-steps a:text-is('Partner')")
-    page.wait_for_url("**/partner.html")
-    require(page.url.endswith("/partner.html") and page.locator(".doc-steps [aria-current=step]").all_inner_texts() == ["Partner"] and page.locator(".doc-steps span[aria-current=step]").count() == 1, "Lifecycle: a step goes to its landing page, marks only that step, and is plain text there")
+    page.wait_for_url("**/index.html#create-campaigns")
+    require(page.locator("nav.steps a[aria-current=step] .step-name").inner_text() == "2. Create" and page.locator("#create-campaigns").is_visible(), "Steps: an old page address forwards to its box")
     page.goto(base + "engage-marin/create.html")
-    require(page.locator("h1.doc-title").inner_text() == "Create" and page.locator(".doc-steps [aria-current=step]").all_inner_texts() == ["Create"], "Landing page: Create")
-    require(page.inner_text(".doc-description").startswith("Start a question or campaign."), "Landing page: the sentence is the playbook's own")
-    links = page.locator("article.content .guide-quick-links a .guide-quick-links__question").all_inner_texts()
-    require(links == ["Campaigns", "Questions", "About page", "Welcome video", "First post"], f"Landing page: it lists the pages of the phase, in guide order: {links}")
-    page.click("article.content .guide-quick-links .guide-quick-links__question:text-is('Questions')")
-    page.wait_for_url("**/questions.html")
-    require(page.url.endswith("/questions.html") and page.locator(".doc-steps [aria-current=step]").all_inner_texts() == ["Create"], "A page of a phase keeps that phase marked")
-    require(page.locator("nav.breadcrumb-nav").count() == 0 and page.locator("marin-app-header").count() == 1, "A page has the shell header and no breadcrumb")
-    page.goto(base + "engage-marin/how-it-works.html")
-    require(page.locator(".doc-steps [aria-current=step]").count() == 0 and page.locator(".doc-steps a").count() == 8, "Lifecycle: How it works shows the steps with none marked")
+    page.wait_for_url("**/index.html#create")
+    require(page.locator("nav.steps a[aria-current=step] .step-name").inner_text() == "2. Create", "Steps: an old step address forwards to the step")
+    ref = page.locator("aside .steps-reference a").all_inner_texts()
+    require(ref == ["About Engage Marin", "How it works", "Example engagement", "Content limits", "Community guidelines", "Moderation", "Brand assets", "Before you begin", "Links", "Learn"], f"Steps: the reference pages are listed under the steps: {ref}")
     page.goto(base + "engage-marin/moderation.html")
-    require(page.locator(".doc-steps").count() == 0, "Lifecycle: pages outside the process do not show it")
-    page.goto(base + "engage-marin/questions.html")
-    require("Content builder" not in page.inner_text("article.content"), "Questions: no Content builder section")
+    require(page.locator("nav.doc-steps").count() == 0 and page.locator(".doc-nav").count() == 1 and page.locator("nav.breadcrumb-nav").count() == 0 and page.locator("marin-app-header").count() == 1, "A reference page has the document layout, the shell header and no breadcrumb")
+    require(page.locator(".doc-nav h2:has-text('Playbook') + ul a").inner_text() == "Engage Marin Playbook", "A reference page's menu leads back to the Playbook")
+    require(not problems, f"Steps: page errors: {problems}")
     page.close()
 
 
-def check_guide_home(browser, base):
-    """The guide's home page says what the guide is and where each part starts, not a copy of the menu."""
+def check_reference_pages(browser, base):
+    """The pages outside the steps: Links and Learn are in the Reference group, and their links open the right places."""
     page = browser.new_page(viewport={"width": 1200, "height": 900})
-    page.goto(base + "engage-marin/index.html")
-    require(page.locator("h1.doc-title").inner_text() == "Engage Marin Playbook" and page.locator(".doc-nav a[aria-current=page]").inner_text() == "Engage Marin Playbook", "Home: the page and the menu item are the guide's name, not Quick start")
-    require("Quick start" not in page.inner_text("body"), "Home: no Quick start")
-    headings = [h.rstrip(" #") for h in page.locator("article.content h2").all_inner_texts()]
-    require(headings == ["The lifecycle", "Getting started", "Examples and reference"], f"Home: the sections: {headings}")
-    steps = page.locator("#lifecycle .guide-quick-links .guide-quick-links__question").all_inner_texts()
-    require(steps == ["1. Plan", "2. Create", "3. Partner", "4. Launch", "5. Monitor", "6. Organize", "7. Update", "8. Close"], f"Home: the lifecycle steps: {steps}")
-    require(page.locator("#lifecycle .guide-quick-links a >> nth=1").get_attribute("href") == "create.html", "Home: a lifecycle step goes to its landing page")
-    require("structured-data.json" not in page.inner_text("article.content") and page.locator("#key-terms, #links").count() == 0, "Home: no data link, key terms or links section")
     page.goto(base + "engage-marin/links.html")
     require(page.locator(".doc-nav a[aria-current=page]").inner_text() == "Links" and page.locator("h1.doc-title").inner_text() == "Links", "Links: the page is in the Reference group")
     hrefs = page.locator("article.content a[target=_blank]").evaluate_all("els => els.map((e) => e.getAttribute('href'))")
     require(hrefs == ["https://engage.marincounty.gov", "https://engage.marincounty.gov/about/community-guidelines"], f"Links: the Engage Marin links: {hrefs}")
     require(all("opens in a new tab" in x for x in page.locator("article.content a[target=_blank]").all_inner_texts()), "Links: each says it opens in a new tab")
     page.goto(base + "engage-marin/learn.html")
-    require(page.locator(".doc-nav a[aria-current=page]").inner_text() == "Learn" and page.locator(".doc-nav h2:has-text('Reference') + ul li").all_inner_texts() == ["Content limits", "Links", "Learn"], "Learn: the page is in the Reference group, after Links")
+    items = page.locator(".doc-nav h2:has-text('Reference') + ul li").all_inner_texts()
+    require(page.locator(".doc-nav a[aria-current=page]").inner_text() == "Learn" and items[-2:] == ["Links", "Learn"], f"Learn: the page is in the Reference group, after Links: {items}")
     cards = page.locator("article.content .guide-quick-links .guide-quick-links__question").all_inner_texts()
     require(cards == ["Engage Marin 101", "Engage Marin 101 notes", "Engage Marin 101 slides", "Engage Marin 101 quiz"], f"Learn: the course and its three parts: {cards}")
     hrefs = page.locator("article.content a[target=_blank]").evaluate_all("els => els.map((e) => e.getAttribute('href'))")
@@ -243,7 +237,7 @@ def check_guide_home(browser, base):
 def check_print(browser, base):
     """Printing a guide page, a regulation or an SOP prints the document: no navigation, search, actions or pager; the text fills the page;
     a link to another site shows its address; and Print or save as PDF is in the Download menu."""
-    pages = {"a regulation": "pmrs/pmr-24.html", "a guide page": "engage-marin/before-launch.html", "an SOP": "sop/airfield-inspection-and-hazard-identification.html"}
+    pages = {"a regulation": "pmrs/pmr-24.html", "a guide page": "engage-marin/moderation.html", "an SOP": "sop/airfield-inspection-and-hazard-identification.html"}
     for kind, path in pages.items():
         context = browser.new_context(viewport={"width": 1000, "height": 800})
         try:
@@ -385,8 +379,8 @@ def main():
             check_guide(browser, base)
             check_engage_marin(browser, base)
             check_pager(browser, base)
-            check_guide_home(browser, base)
-            check_lifecycle(browser, base)
+            check_reference_pages(browser, base)
+            check_steps(browser, base)
             check_print(browser, base)
             check_citation(browser, base)
             check_glossary(browser, base)

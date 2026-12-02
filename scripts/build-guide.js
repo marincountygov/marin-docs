@@ -58,6 +58,8 @@ config.pages = config.pages || {};
 const LABELS = { phase: "In this phase", limits: "Limits", training: "Training example", links: "Links", ...(config.labels || {}) };
 const LIFECYCLE = config.lifecycle ? config.lifecycle.steps : [];
 const LIFECYCLE_LABEL = config.lifecycle ? config.lifecycle.label : "";
+// layout "steps": the whole process is one page in the shared steps layout (the shell's nav[data-steps]); the pages that belong to a step become boxes inside it.
+const STEPS_LAYOUT = !!(config.lifecycle && config.lifecycle.layout === "steps");
 
 function esc(value) {
   return String(value ?? "")
@@ -198,7 +200,7 @@ if (config.lifecycle) {
     if (m) stepTexts.set(m[1], m[2]);
   }
 }
-const PHASE_PAGES = LIFECYCLE.map(({ stage, page }) => {
+const PHASE_PAGES = STEPS_LAYOUT ? [] : LIFECYCLE.map(({ stage, page }) => {
   if (!stepTexts.has(stage)) fail(`${config.lifecycle.source} has no step called ${stage}`);
   return { title: stage, slug: page, generated: "phase", intro: [], sections: [], phase: { stage, text: stepTexts.get(stage) } };
 });
@@ -217,25 +219,31 @@ for (const [from, to] of Object.entries(config.titles || {})) {
   pg.title = to;
 }
 const bySlug = new Map(allPages.map((p) => [p.slug, p]));
+// In the steps layout a page that names a stage is a box inside that step, not a page of its own.
+const isMember = (p) => STEPS_LAYOUT && p.generated !== "phase" && !!(config.pages[p.slug] && config.pages[p.slug].stage);
+const memberPages = allPages.filter(isMember);
+const outputPages = allPages.filter((p) => !isMember(p));
+const stepOf = (p) => LIFECYCLE.find((l) => l.stage === config.pages[p.slug].stage);
+const boxId = (p) => `${stepOf(p).page}-${p.slug}`;
 const fileFor = (slug) => (slug === "index" ? "index.html" : `${slug}.html`);
 
 const outlinePages = [];
 const groups = config.groups.map((g) => ({
   name: g.name,
   pages: g.pages.map((title) => {
-    const p = allPages.find((x) => x.title === title);
-    if (!p) fail(`group "${g.name}" lists a page that is not in the playbook: ${title}`);
+    const p = outputPages.find((x) => x.title === title);
+    if (!p) fail(`group "${g.name}" lists a page that is not in the playbook (or is a box of a step): ${title}`);
     outlinePages.push(p);
     p.group = g.name;
     return p;
   })
 }));
-for (const p of allPages) if (!outlinePages.includes(p)) fail(`page "${p.title}" is not in any group`);
+for (const p of outputPages) if (!outlinePages.includes(p)) fail(`page "${p.title}" is not in any group`);
 for (const [slug] of Object.entries(config.pages)) if (!bySlug.has(slug)) fail(`config names a page that is not in the playbook: ${slug}`);
 for (const term of config.terms) if (!bySlug.has(term.page)) fail(`term "${term.name}" names a missing page: ${term.page}`);
 for (const [slug, cfg] of Object.entries(config.pages)) if (cfg.stage && !LIFECYCLE.some((l) => l.stage === cfg.stage)) fail(`page ${slug} names a stage that is not in the lifecycle: ${cfg.stage}`);
-for (const stage of LIFECYCLE) if (!outlinePages.some((x) => config.pages[x.slug] && config.pages[x.slug].stage === stage.stage)) fail(`no page belongs to the lifecycle step ${stage.stage}`);
-for (const stage of LIFECYCLE) if (!bySlug.has(stage.page)) fail(`lifecycle stage "${stage.stage}" names a missing page: ${stage.page}`);
+for (const stage of LIFECYCLE) if (!allPages.some((x) => config.pages[x.slug] && config.pages[x.slug].stage === stage.stage)) fail(`no page belongs to the lifecycle step ${stage.stage}`);
+for (const stage of LIFECYCLE) if (!STEPS_LAYOUT && !bySlug.has(stage.page)) fail(`lifecycle stage "${stage.stage}" names a missing page: ${stage.page}`);
 
 const pageConfig = (p) => config.pages[p.slug] || {};
 
@@ -303,9 +311,9 @@ function menuItems(attribute, items) {
 }
 
 // Copy link, Copy and Download are icon-only (the name is the aria-label and the title), in that order everywhere. The buttons carry only what to do (data-copy-format, data-download-format, data-action="share"). the shell reads the page (data-formats-for) and hands its text, HTML and Markdown to marinCopyRich, marinCopyText and marinDownload; guides/guide-actions.js adds the JSON downloads.
-function renderDocActions(p) {
+function renderDocActions(p, formatsFor = "article.content") {
   const fileName = p.slug === "index" ? config.slug : p.slug;
-  return `<div class="doc-actions" data-formats-for="article.content" data-file-name="${esc(fileName)}" data-guide-name="${esc(config.slug)}" data-guide-json="structured-data.json"><div class="action-group" role="group" aria-label="Page actions"><button type="button" class="action-button" data-action="share" data-icon="link" aria-label="Copy link" title="Copy link"></button></div>` +
+  return `<div class="doc-actions" data-formats-for="${formatsFor}" data-file-name="${esc(fileName)}" data-guide-name="${esc(config.slug)}" data-guide-json="structured-data.json"><div class="action-group" role="group" aria-label="Page actions"><button type="button" class="action-button" data-action="share" data-icon="link" aria-label="Copy link" title="Copy link"></button></div>` +
     `<div class="menu"><button type="button" class="action-button menu-toggle" data-icon="copy" aria-expanded="false" aria-controls="copy-panel" aria-label="Copy, choose a format" title="Copy">${CARET}</button><div id="copy-panel" class="menu-panel" hidden>${menuItems("data-copy-format", [["text", "Text"], ["html", "HTML"], ["markdown", "Markdown"]])}</div></div>` +
     `<div class="menu"><button type="button" class="action-button menu-toggle" data-icon="download" aria-expanded="false" aria-controls="download-panel" aria-label="Download, choose a format" title="Download">${CARET}</button><div id="download-panel" class="menu-panel" hidden>${menuItems("data-download-format", [["text", "Text"], ["html", "HTML"], ["markdown", "Markdown"], ["json", "JSON (this page)"], ["guide-json", "JSON (whole guide)"], ["print", "Print or save as PDF"]])}</div></div>` +
     `<span class="doc-action-status" role="status" aria-live="polite"></span></div>`;
@@ -389,7 +397,7 @@ function phaseOf(p) {
   return step && p.generated !== "phase" ? bySlug.get(step.page) : null;
 }
 
-function buildPage(p) {
+function buildPage(p, options = {}) {
   const cfg = pageConfig(p);
   const toc = [];
   const parts = [];
@@ -413,11 +421,13 @@ function buildPage(p) {
     const first = intro[0];
     if (first && first.type === "p") {
       description = plain(first.text);
-      intro = intro.slice(1);
+      if (!options.box) intro = intro.slice(1);
     } else {
       description = `Part of the ${config.name}.`;
     }
   }
+  // A box in a step opens with the page's first paragraph, where a page keeps it as its description.
+  if (options.box && intro[0] && intro[0].type === "p") parts.push(renderBlock(intro.shift()));
   if (cfg.training) {
     const i = intro.findIndex((b) => b.type === "p" && b.text.startsWith("*These examples"));
     const sectionNote = p.sections.length && p.sections[p.sections.length - 1].blocks;
@@ -429,7 +439,7 @@ function buildPage(p) {
   }
   if (cfg.specs) parts.push(`<section class="section" id="limits"><h2>${esc(LABELS.limits)}</h2>${specsTable(cfg.specs)}</section>`), toc.push({ id: "limits", label: LABELS.limits });
   parts.push(...intro.map(renderBlock));
-  if (p.slug === "index") {
+  if (p.slug === "index" && !STEPS_LAYOUT) {
     const home = renderHome(p);
     parts.push(home.html);
     toc.push(...home.toc);
@@ -454,6 +464,7 @@ function buildPage(p) {
 // --- JSON-LD ---
 
 function pageUrl(p) {
+  if (isMember(p)) return `${config.baseUrl}/#${boxId(p)}`;
   return p.slug === "index" ? `${config.baseUrl}/` : `${config.baseUrl}/${p.slug}.html`;
 }
 
@@ -523,7 +534,7 @@ function guideLd(builtPages) {
               mainEntity: {
                 "@type": "HowTo",
                 name: `${config.name}: ${config.lifecycle.label}`,
-                step: LIFECYCLE.map((step, i) => ({ "@type": "HowToStep", position: i + 1, name: step.stage, url: pageUrl(bySlug.get(step.page)) }))
+                step: LIFECYCLE.map((step, i) => ({ "@type": "HowToStep", position: i + 1, name: step.stage, url: STEPS_LAYOUT ? `${config.baseUrl}/#${step.page}` : pageUrl(bySlug.get(step.page)) }))
               }
             }
           : {})
@@ -543,6 +554,33 @@ function guideLd(builtPages) {
   };
 }
 
+// --- The steps layout ---
+// One page, the shell's steps layout: the steps in the left column, one step at a time, Previous and Next from the shell.
+// The pages of a step (pages.<slug>.stage) are its boxes: the page title is the box's h3, and the page's own sections are h4.
+// The pages that belong to no step stay pages of their own and are listed under the steps.
+
+function renderStepBox(p) {
+  const b = built.get(p);
+  const parts = b.body
+    .replace(/<section class="section" id="([^"]+)"><h2>(.*?)<\/h2>/g, (m, id, title) => `<div class="step-part"><h4 id="${boxId(p)}-${id}">${title}</h4>`)
+    .replace(/<\/section>/g, "</div>");
+  return `<div class="step-box" id="${boxId(p)}"><h3>${esc(p.title)}</h3>${parts}</div>`;
+}
+
+function renderSteps(index) {
+  const reference = groups.filter((g) => g.pages.every((x) => x !== index) && g.pages.length);
+  const nav = LIFECYCLE.map(({ stage, page }, i) => `<li><a href="#${page}">${i + 1}. ${esc(stage)}</a></li>`).join("");
+  const sections = LIFECYCLE.map(({ stage, page }) => {
+    const boxes = memberPages.filter((x) => stepOf(x).stage === stage).map(renderStepBox).join("");
+    return `<section class="step" id="${page}" aria-labelledby="${page}-heading"><h2 id="${page}-heading">${esc(stage)}</h2><p>${esc(stepTexts.get(stage))}</p>${boxes}</section>`;
+  }).join("\n");
+  const more = reference.map((g) => `<h2 class="search-panel-title">${esc(g.name)}</h2><ul class="steps-reference">${g.pages.map((x) => `<li><a href="${fileFor(x.slug)}">${esc(x.title)}</a></li>`).join("")}</ul>`).join("");
+  return `<div class="search-layout"><div class="search-side"><button type="button" class="filter-toggle" data-filter-toggle="steps" data-filter-label="Steps" aria-controls="steps-panel" hidden></button>` +
+    `<aside id="steps-panel" class="search-sidebar" data-filter-column-exempt="steps" aria-labelledby="steps-title"><div class="search-panel-header"><h2 class="search-panel-title" id="steps-title">Steps</h2></div>` +
+    `<nav class="steps" data-steps aria-labelledby="steps-title"><ol>${nav}</ol></nav>${more}</aside></div>` +
+    `<div class="search-results"><div class="steps-progress" hidden></div><div class="steps-body"><div class="steps-toc-holder" data-steps-toc></div><div class="steps-main">${sections}</div></div></div></div>`;
+}
+
 // --- Write ---
 
 function pageShell(p, built) {
@@ -555,13 +593,14 @@ function pageShell(p, built) {
     : "";
   const title = p.slug === "index" ? config.name : p.title;
   const ld = JSON.stringify({ "@context": "https://schema.org", ...pageLd(p, built) });
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Marin Docs</title><link rel="icon" type="image/svg+xml" href="${FAVICON}"><meta name="description" content="${esc(built.description.slice(0, 300))}"><link rel="stylesheet" href="../docs.css"></head><body><a class="skip-link" href="#main">Skip to main content</a>${BANNER}<header class="site-header"><div class="header-inner"><span class="docs-brand-icon" aria-hidden="true">${DOC_ICON}</span><nav class="breadcrumb-nav" aria-label="Breadcrumb">${breadcrumb}</nav></div></header><main id="main" class="page" tabindex="-1">${LIFECYCLE.length && (p.slug === "index" || built.stage || pageConfig(p).lifecycle) ? renderLifecycle(built.stage, p.slug) : ""}<div class="doc-layout">${renderOutline(p)}<article class="content"><h1 class="doc-title">${esc(title)}</h1><p class="doc-description">${esc(built.description)}</p><p class="doc-updated">Updated recently</p>${renderDocActions(p)}
-${built.body}
-${renderPager(p)}</article>${toc}</div></main>${FOOTER}<script type="application/ld+json">${ld.replace(/</g, "\\u003c")}</script><script src="../vendor/marinos/marinos.js" defer></script><script src="../doc-actions.js" defer></script></body></html>`;
+  const mainInner = STEPS_LAYOUT && p.slug === "index"
+    ? `<div class="doc-steps-intro"><h1 class="doc-title">${esc(title)}</h1><p class="doc-description">${esc(built.description)}</p><p class="doc-updated">Updated recently</p>${renderDocActions(p, ".steps-main")}</div>\n${renderSteps(p)}`
+    : `${LIFECYCLE.length && !STEPS_LAYOUT && (p.slug === "index" || built.stage || pageConfig(p).lifecycle) ? renderLifecycle(built.stage, p.slug) : ""}<div class="doc-layout">${renderOutline(p)}<article class="content"><h1 class="doc-title">${esc(title)}</h1><p class="doc-description">${esc(built.description)}</p><p class="doc-updated">Updated recently</p>${renderDocActions(p)}\n${built.body}\n${renderPager(p)}</article>${toc}</div>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Marin Docs</title><link rel="icon" type="image/svg+xml" href="${FAVICON}"><meta name="description" content="${esc(built.description.slice(0, 300))}"><link rel="stylesheet" href="../docs.css"></head><body><a class="skip-link" href="#main">Skip to main content</a>${BANNER}<header class="site-header"><div class="header-inner"><span class="docs-brand-icon" aria-hidden="true">${DOC_ICON}</span><nav class="breadcrumb-nav" aria-label="Breadcrumb">${breadcrumb}</nav></div></header><main id="main" class="page" tabindex="-1">${mainInner}</main>${FOOTER}<script type="application/ld+json">${ld.replace(/</g, "\\u003c")}</script><script src="../vendor/marinos/marinos.js" defer></script><script src="../doc-actions.js" defer></script></body></html>`;
 }
 
-const built = new Map(allPages.map((p) => [p, buildPage(p)]));
-for (const p of allPages) {
+const built = new Map(allPages.map((p) => [p, buildPage(p, { box: isMember(p) })]));
+for (const p of outputPages) {
   const file = path.join(guideDir, fileFor(p.slug));
   const next = pageShell(p, built.get(p));
   // Keep the stamped "Updated" line of a page whose content did not change.
@@ -572,8 +611,19 @@ for (const p of allPages) {
   }
   fs.writeFileSync(file, toShell(out, path.relative(path.join(__dirname, ".."), file).split(path.sep).join("/")));
 }
+// The steps layout has no page for a step or for a page inside a step. The old addresses forward to the step or box.
+if (STEPS_LAYOUT) {
+  const moved = [
+    ...LIFECYCLE.map((step) => ({ slug: step.page, title: step.stage, target: `index.html#${step.page}` })),
+    ...memberPages.map((x) => ({ slug: x.slug, title: x.title, target: `index.html#${boxId(x)}` }))
+  ];
+  for (const { slug, title, target } of moved) {
+    if (outputPages.some((x) => x.slug === slug)) fail(`the step or page "${slug}" would replace a page of the same address`);
+    fs.writeFileSync(path.join(guideDir, `${slug}.html`), `<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="refresh" content="0; url=${target}"><title>Page moved | Marin Docs</title></head><body><p>${esc(title)} is now part of the <a href="${target}">${esc(config.name)}</a>.</p></body></html>\n`);
+  }
+}
 fs.writeFileSync(path.join(guideDir, "structured-data.json"), JSON.stringify(guideLd(built), null, 2) + "\n");
-console.log(`Wrote ${allPages.length} pages and structured-data.json to ${guideSlug}/`);
+console.log(`Wrote ${outputPages.length} pages and structured-data.json to ${guideSlug}/`);
 
 // Every page carries the content and referrer policy from security.json; write it onto the pages just built.
 require('child_process').execFileSync('python3', [require('path').join(__dirname, 'sync-security-meta.py'), '--write'], { stdio: 'inherit' });

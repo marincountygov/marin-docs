@@ -104,9 +104,10 @@ const setFiles = new Map(); // path (from the repo root) -> list of { n, p, h, t
 const norm = (t) => String(t || "").replace(/\s+/g, " ").trim();
 // A page's sections: <section class="section" id="x"><h2>Heading</h2>…, each with its text up to the next one.
 function sectionsOf(html) {
-  const article = removeElements((html.match(/<article class="content">([\s\S]*)<\/article>/) || [, ""])[1].replace(/<div class="doc-actions"[\s\S]*?<span class="doc-action-status"[^>]*><\/span><\/div>/, ""), ["script", "style"]);
+  const article = removeElements((html.match(/<article class="content">([\s\S]*)<\/article>/) || html.match(/<div class="steps-main">([\s\S]*)<\/main>/) || [, ""])[1].replace(/<div class="doc-actions"[\s\S]*?<span class="doc-action-status"[^>]*><\/span><\/div>/, ""), ["script", "style"]);
   const out = [];
-  const re = /<section class="section" id="([^"]+)">\s*<h2>([\s\S]*?)<\/h2>([\s\S]*?)(?=<section class="section" id=|$)/g;
+  // A section of a page, or a step of a steps page (the step's boxes are part of its text).
+  const re = /<section class="(?:section|step)" id="([^"]+)"[^>]*>\s*<h2[^>]*>([\s\S]*?)<\/h2>([\s\S]*?)(?=<section class="(?:section|step)" id=|$)/g;
   let m;
   while ((m = re.exec(article))) out.push({ id: m[1], heading: text(m[2]), body: norm(text(m[3])) });
   return out;

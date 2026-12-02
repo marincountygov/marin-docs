@@ -21,102 +21,27 @@
   ],
   "groups": [
     {
-      "name": "Overview",
+      "name": "Playbook",
       "pages": [
         "Engage Marin Playbook"
       ]
     },
     {
-      "name": "Lifecycle",
-      "pages": [
-        "Plan",
-        "Create",
-        "Partner",
-        "Launch",
-        "Monitor",
-        "Organize",
-        "Update",
-        "Close"
-      ]
-    },
-    {
-      "name": "Part 1: Getting started",
+      "name": "Reference",
       "pages": [
         "About Engage Marin",
         "How it works",
-        "Your commitment",
-        "Why partners matter",
-        "What to expect",
-        "Ready to start?"
-      ]
-    },
-    {
-      "name": "Part 2: Creating an engagement",
-      "pages": [
-        "Campaigns",
-        "Questions",
-        "About page",
-        "Welcome video",
-        "First post",
-        "Community partners",
-        "Outreach",
-        "Before launch",
-        "During engagement",
-        "Set themes",
-        "Post updates",
-        "Closing out",
         "Example engagement",
+        "Content limits",
         "Community guidelines",
         "Moderation",
         "Brand assets",
-        "Before you begin"
-      ]
-    },
-    {
-      "name": "Reference",
-      "pages": [
-        "Content limits",
+        "Before you begin",
         "Links",
         "Learn"
       ]
     }
   ],
-  "home": {
-    "sections": [
-      {
-        "id": "lifecycle",
-        "title": "The lifecycle",
-        "source": "The lifecycle",
-        "lifecycle": true
-      },
-      {
-        "id": "getting-started",
-        "title": "Getting started",
-        "pages": [
-          "About Engage Marin",
-          "How it works",
-          "Your commitment",
-          "Why partners matter",
-          "What to expect",
-          "Ready to start?"
-        ]
-      },
-      {
-        "id": "examples-and-reference",
-        "title": "Examples and reference",
-        "pages": [
-          "Example engagement",
-          "Content limits",
-          "Links",
-          "Learn",
-          "Community guidelines",
-          "Moderation",
-          "Brand assets",
-          "Before you begin"
-        ]
-      }
-    ]
-  },
   "lifecycle": {
     "label": "Engagement lifecycle",
     "source": "How it works",
@@ -153,7 +78,8 @@
         "stage": "Close",
         "page": "close"
       }
-    ]
+    ],
+    "layout": "steps"
   },
   "pages": {
     "ready-to-start": {
@@ -266,7 +192,7 @@
       "min": 50,
       "max": 100,
       "unit": "word",
-      "evidence": "Aim for **50–100 words**."
+      "evidence": "Aim for **50\u2013100 words**."
     },
     {
       "id": "question",
@@ -281,7 +207,7 @@
       "min": 2,
       "max": 4,
       "unit": "sentence",
-      "evidence": "Use **2–4 short sentences**"
+      "evidence": "Use **2\u20134 short sentences**"
     },
     {
       "id": "about-page",
@@ -289,7 +215,7 @@
       "min": 150,
       "max": 300,
       "unit": "word",
-      "evidence": "Aim for **150–300 words**."
+      "evidence": "Aim for **150\u2013300 words**."
     },
     {
       "id": "video-length",
@@ -297,7 +223,7 @@
       "min": 30,
       "max": 60,
       "unit": "second",
-      "evidence": "Aim for 30–60 seconds."
+      "evidence": "Aim for 30\u201360 seconds."
     },
     {
       "id": "video-title",
@@ -305,7 +231,7 @@
       "min": 3,
       "max": 8,
       "unit": "word",
-      "evidence": "Keep the introduction title to **3–8 words**."
+      "evidence": "Keep the introduction title to **3\u20138 words**."
     },
     {
       "id": "video-description",
@@ -313,7 +239,7 @@
       "min": 25,
       "max": 50,
       "unit": "word",
-      "evidence": "Aim for **25–50 words**"
+      "evidence": "Aim for **25\u201350 words**"
     },
     {
       "id": "video-resolution",
@@ -345,7 +271,7 @@
       "min": 75,
       "max": 150,
       "unit": "word",
-      "evidence": "Aim for **75–150 words**."
+      "evidence": "Aim for **75\u2013150 words**."
     }
   ],
   "specsPage": {

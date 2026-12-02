@@ -56,7 +56,18 @@ def visible_text(html: str) -> str:
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDE_FOLDERS = ["engage-marin", "public-engagement-plan"]  # the Playbook, and the Public Engagement Plan (hidden)
-PAGES = sorted(p for p in [ROOT / "index.html", *(p for folder in GUIDE_FOLDERS for p in (ROOT / folder).rglob("*.html")), *(ROOT / "sop").rglob("*.html")])
+
+
+def forwarding(page):
+    """A page that only forwards to another (the Playbook's old step and box addresses)."""
+    return 'http-equiv="refresh"' in page.read_text(encoding="utf-8")
+
+
+def guide_pages(folder, pattern="*.html"):
+    return sorted(p for p in (ROOT / folder).glob(pattern) if not forwarding(p))
+
+
+PAGES = sorted(p for p in [ROOT / "index.html", *(p for folder in GUIDE_FOLDERS for p in guide_pages(folder)), *(ROOT / "sop").rglob("*.html")])
 UPDATED = re.compile(r'<p class="doc-updated">Updated [^<]*</p>')
 
 
@@ -169,8 +180,11 @@ class PageTests(unittest.TestCase):
         data = json.loads((ROOT / "engage-marin/structured-data.json").read_text(encoding="utf-8"))
         graph = {node.get("@type"): node for node in data["@graph"]}
         guide = graph["CreativeWork"]
-        pages = sorted((ROOT / "engage-marin").glob("*.html"))
-        self.assertEqual(len(guide["hasPart"]), len(pages), "every page is listed in the guide's hasPart")
+        pages = guide_pages("engage-marin")
+        listed = {part["@id"] for part in guide["hasPart"]}
+        for page in pages:
+            name = "" if page.name == "index.html" else page.name
+            self.assertIn(f"https://data.marincounty.gov/engage-marin/{name}", listed, f"{page.name} is in the guide's hasPart")
         steps = guide["mainEntity"]["step"]
         self.assertEqual([s["name"] for s in steps], ["Plan", "Create", "Partner", "Launch", "Monitor", "Organize", "Update", "Close"])
         for page in pages:
@@ -178,6 +192,23 @@ class PageTests(unittest.TestCase):
             blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)
             self.assertEqual(len(blocks), 1, f"{page.name}: one JSON-LD block")
             self.assertEqual(json.loads(blocks[0])["@type"], "TechArticle", f"{page.name}: JSON-LD parses")
+
+    def test_the_playbook_is_one_page_in_the_steps_layout(self):
+        """The Playbook's steps are the shell's steps layout on one page; the old step and box addresses forward to it."""
+        html = (ROOT / "engage-marin" / "index.html").read_text(encoding="utf-8")
+        links = re.findall(r'<nav class="steps" data-steps[^>]*><ol>(.*?)</ol>', html, re.S)[0]
+        steps = re.findall(r'<a href="#([a-z0-9-]+)">(\d+)\. ([^<]+)</a>', links)
+        self.assertEqual([s[2] for s in steps], ["Plan", "Create", "Partner", "Launch", "Monitor", "Organize", "Update", "Close"])
+        for step, number, name in steps:
+            self.assertRegex(html, rf'<section class="step" id="{step}" aria-labelledby="{step}-heading"><h2 id="{step}-heading">{name}</h2>')
+        ids = set(attr_values(html, "id"))
+        stubs = [p for p in (ROOT / "engage-marin").glob("*.html") if forwarding(p)]
+        self.assertGreater(len(stubs), 8)
+        for stub in stubs:
+            target = re.search(r'url=index\.html#([^"]+)"', stub.read_text(encoding="utf-8")).group(1)
+            self.assertIn(target, ids, f"{stub.name} forwards to #{target}, which is not on the page")
+        for step in steps:
+            self.assertEqual(len(re.findall(r'<h1[\s>]', html)), 1)
 
     def test_no_placeholder_dates(self):
         left = [str(p.relative_to(ROOT)) for p in PAGES if "Updated recently" in p.read_text(encoding="utf-8")]
@@ -244,12 +275,14 @@ class PageTests(unittest.TestCase):
 
     def test_every_document_has_the_set_navigation(self):
         """Each guide page, PMR and SOP has the left navigation (scripts/doc-nav.js), with exactly one current link: its own page."""
-        pages = [p for folder in GUIDE_FOLDERS for p in (ROOT / folder).glob("*.html")]
+        pages = [p for folder in GUIDE_FOLDERS for p in guide_pages(folder)]
         pages += [p for p in (ROOT / "pmrs").glob("pmr-*.html")]
         pages += self.listed_sop_pages()
-        self.assertGreater(len(pages), 60)
+        self.assertGreater(len(pages), 40)
         for page in sorted(pages):
             html = page.read_text(encoding="utf-8")
+            if "data-steps" in html:  # a page in the steps layout has the steps in its left column instead
+                continue
             navs = re.findall(r'<aside class="doc-nav".*?</aside>', html, re.S)
             self.assertEqual(len(navs), 1, f"{page.relative_to(ROOT)}: one doc-nav")
             current = re.findall(r'<a href="([^"]+)" aria-current="page"', navs[0])
@@ -279,7 +312,7 @@ class PageTests(unittest.TestCase):
 
     def test_pages_use_the_shell_to_highlight_searched_words(self):
         """The shell marks the words a search kept for the page (marinSearchHighlight); no page carries a script of its own for it."""
-        pages = list((ROOT / "pmrs").glob("pmr-*.html")) + [p for folder in GUIDE_FOLDERS for p in (ROOT / folder).glob("*.html")] + self.listed_sop_pages()
+        pages = list((ROOT / "pmrs").glob("pmr-*.html")) + [p for folder in GUIDE_FOLDERS for p in guide_pages(folder)] + self.listed_sop_pages()
         for page in pages:
             self.assertNotIn("doc-highlight.js", page.read_text(encoding="utf-8"), page.name)
         self.assertIn("marinSearchHighlight", (ROOT / "vendor" / "marinos" / "marinos.js").read_text(encoding="utf-8"), "the installed shell has the highlighter")
