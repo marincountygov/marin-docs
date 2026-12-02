@@ -8,25 +8,11 @@
    "kind": "PMR"
   },
   {
-   "src": "sop/search.json",
-   "kind": "SOP"
-  },
-  {
    "src": "guides/engage-marin/search.json",
-   "kind": "Guide"
-  },
-  {
-   "src": "guides/public-engagement-plan/search.json",
    "kind": "Guide"
   }
  ],
  "entries": [
-  {
-   "k": "SOP",
-   "n": "Airfield inspection and hazard identification",
-   "d": "How airport staff inspect the airfield each day and respond to hazards.",
-   "h": "sop/airfield-inspection-and-hazard-identification.html"
-  },
   {
    "k": "Guide",
    "n": "About Engage Marin",
@@ -44,15 +30,6 @@
    ],
    "d": "Every question has an About page that gives people more background.",
    "h": "guides/engage-marin/about-page.html"
-  },
-  {
-   "k": "Guide",
-   "n": "About this plan",
-   "a": [
-    "Public Engagement Plan"
-   ],
-   "d": "How the Public Engagement Plan rolls out across County departments, the data behind it, and a closing note from OCE Communications.",
-   "h": "guides/public-engagement-plan/about-this-plan.html"
   },
   {
    "k": "Guide",
@@ -146,24 +123,6 @@
   },
   {
    "k": "Guide",
-   "n": "Digital engagement and AI",
-   "a": [
-    "Public Engagement Plan"
-   ],
-   "d": "Technology extends the reach of engagement when used with intention. Without knowing the rules going in, it can also create liability, public records exposure, and language access failures.",
-   "h": "guides/public-engagement-plan/digital-engagement-and-ai.html"
-  },
-  {
-   "k": "Guide",
-   "n": "Documents by level",
-   "a": [
-    "Public Engagement Plan"
-   ],
-   "d": "Confirm your engagement level and the documents required at each level of the Public Engagement Spectrum.",
-   "h": "guides/public-engagement-plan/documents-by-level.html"
-  },
-  {
-   "k": "Guide",
    "n": "During engagement",
    "a": [
     "Engage Marin Playbook"
@@ -176,33 +135,6 @@
    "n": "Engage Marin Playbook",
    "d": "Start with a question. End with an answer.",
    "h": "guides/engage-marin/index.html"
-  },
-  {
-   "k": "Guide",
-   "n": "Engagement or communication?",
-   "a": [
-    "Public Engagement Plan"
-   ],
-   "d": "Determine whether a project requires public engagement or public communication before anything goes public.",
-   "h": "guides/public-engagement-plan/engagement-or-communication.html"
-  },
-  {
-   "k": "Guide",
-   "n": "Engagement toolbox",
-   "a": [
-    "Public Engagement Plan"
-   ],
-   "d": "A reference guide to engagement methods matched to the Public Engagement Spectrum. Not a checklist &mdash; select methods that match the level, communities, and resources available.",
-   "h": "guides/public-engagement-plan/engagement-toolbox.html"
-  },
-  {
-   "k": "Guide",
-   "n": "Engaging for equity",
-   "a": [
-    "Public Engagement Plan"
-   ],
-   "d": "Marin is home to some of the most civically active residents in California and ranks third most racially disparate county in the state. Designing engagement that works requires understanding both.",
-   "h": "guides/public-engagement-plan/engaging-for-equity.html"
   },
   {
    "k": "Guide",
@@ -221,33 +153,6 @@
    ],
    "d": "Every question should begin with a welcome post. This starts the conversation and shows that someone is listening.",
    "h": "guides/engage-marin/first-post.html"
-  },
-  {
-   "k": "Guide",
-   "n": "Five levels of engagement",
-   "a": [
-    "Public Engagement Plan"
-   ],
-   "d": "The five levels of the Public Engagement Spectrum define how much influence the public can realistically have.",
-   "h": "guides/public-engagement-plan/five-levels-of-engagement.html"
-  },
-  {
-   "k": "Guide",
-   "n": "Glossary",
-   "a": [
-    "Public Engagement Plan"
-   ],
-   "d": "Terms used throughout the Public Engagement Plan, defined in plain language.",
-   "h": "guides/public-engagement-plan/glossary.html"
-  },
-  {
-   "k": "Guide",
-   "n": "Hiring a consultant",
-   "a": [
-    "Public Engagement Plan"
-   ],
-   "d": "Engagement is complex work, and needing outside support isn't a failure of capacity. It's a realistic response to what the work takes.",
-   "h": "guides/public-engagement-plan/hiring-a-consultant.html"
   },
   {
    "k": "Guide",
@@ -305,15 +210,6 @@
   },
   {
    "k": "Guide",
-   "n": "Multilingual engagement and language access",
-   "a": [
-    "Public Engagement Plan"
-   ],
-   "d": "Nearly one in five Marin residents is Hispanic, and a significant portion of the county's population speaks English less than very well.",
-   "h": "guides/public-engagement-plan/multilingual-engagement-and-language-access.html"
-  },
-  {
-   "k": "Guide",
    "n": "Organize",
    "a": [
     "Engage Marin Playbook"
@@ -359,27 +255,12 @@
   },
   {
    "k": "Guide",
-   "n": "Public Engagement Plan",
-   "d": "A guide for staff on how to meaningfully engage the public and ensure community input shapes County decisions.",
-   "h": "guides/public-engagement-plan/index.html"
-  },
-  {
-   "k": "Guide",
    "n": "Questions",
    "a": [
     "Engage Marin Playbook"
    ],
    "d": "A question is where people share ideas, comment, and vote.",
    "h": "guides/engage-marin/questions.html"
-  },
-  {
-   "k": "Guide",
-   "n": "Reaching underrepresented communities",
-   "a": [
-    "Public Engagement Plan"
-   ],
-   "d": "The communities most often described as hard to reach aren't disengaged. They face barriers that standard outreach wasn't designed to address.",
-   "h": "guides/public-engagement-plan/reaching-underrepresented-communities.html"
   },
   {
    "k": "Guide",
@@ -392,30 +273,12 @@
   },
   {
    "k": "Guide",
-   "n": "Sample engagement timelines",
-   "a": [
-    "Public Engagement Plan"
-   ],
-   "d": "There is no standard engagement timeline &mdash; history, language access needs, staff capacity, Board calendar, and trust all shape it. This table gives you a floor, not a ceiling.",
-   "h": "guides/public-engagement-plan/sample-engagement-timelines.html"
-  },
-  {
-   "k": "Guide",
    "n": "Set themes",
    "a": [
     "Engage Marin Playbook"
    ],
    "d": "Use Themes to group related ideas and understand common interests.",
    "h": "guides/engage-marin/set-themes.html"
-  },
-  {
-   "k": "Guide",
-   "n": "Seven required steps",
-   "a": [
-    "Public Engagement Plan"
-   ],
-   "d": "All seven required steps, every time. Internal alignment comes before external engagement.",
-   "h": "guides/public-engagement-plan/seven-required-steps.html"
   },
   {
    "k": "Guide",
@@ -443,15 +306,6 @@
    ],
    "d": "Engage Marin makes community engagement easier, but a successful effort still takes planning, outreach, and follow-through.",
    "h": "guides/engage-marin/what-to-expect.html"
-  },
-  {
-   "k": "Guide",
-   "n": "Why engagement matters in Marin",
-   "a": [
-    "Public Engagement Plan"
-   ],
-   "d": "Marin County isn't one community &mdash; effective engagement starts with knowing which community you're actually in.",
-   "h": "guides/public-engagement-plan/why-engagement-matters-in-marin.html"
   },
   {
    "k": "Guide",

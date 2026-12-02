@@ -55,7 +55,7 @@ def visible_text(html: str) -> str:
     return "".join(parser.parts)
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = sorted(p for p in [ROOT / "index.html", *(ROOT / "guides").rglob("*.html"), *(ROOT / "sop").rglob("*.html")])
+PAGES = sorted(p for p in [ROOT / "index.html", *(p for p in (ROOT / "guides").rglob("*.html") if p != ROOT / "guides" / "index.html"), *(ROOT / "sop").rglob("*.html")])  # guides/index.html is a forwarding page
 UPDATED = re.compile(r'<p class="doc-updated">Updated [^<]*</p>')
 
 
@@ -221,16 +221,11 @@ class PageTests(unittest.TestCase):
                 listed.append(page)
         return listed
 
-    def test_an_sop_that_is_not_listed_is_in_no_list(self):
-        listed = {p.name for p in self.listed_sop_pages()}
-        index = json.loads((ROOT / "search-index.json").read_text(encoding="utf-8"))["entries"]
-        in_search = {e["h"].split("/")[-1] for e in index if e["k"] == "SOP"}
-        in_set_file = {e["h"].split("#")[0] for e in json.loads((ROOT / "sop" / "search.json").read_text(encoding="utf-8"))}
-        self.assertEqual(in_search, listed)
-        self.assertEqual(in_set_file, listed)
-        for page in (ROOT / "sop").glob("*.html"):
-            if page.name not in listed and page.name != "index.html":
-                self.assertNotIn('class="doc-nav"', page.read_text(encoding="utf-8"), f"{page.name} is not listed and has no navigation")
+    def test_hidden_collections_are_in_no_list(self):
+        """The SOPs and the Public Engagement Plan are hidden: their pages stay, but no search list names them."""
+        index = json.loads((ROOT / "search-index.json").read_text(encoding="utf-8"))
+        self.assertFalse([e for e in index["entries"] if e["k"] == "SOP" or "public-engagement-plan" in e["h"]])
+        self.assertFalse([s["src"] for s in index["sets"] if s["kind"] == "SOP" or "public-engagement-plan" in s["src"]])
 
     def test_search_files_are_current(self):
         result = subprocess.run(["node", str(ROOT / "scripts" / "build-search-index.js"), "--check"], capture_output=True, text=True)
@@ -289,7 +284,7 @@ class PageTests(unittest.TestCase):
             shutil.copy(ROOT / "scripts" / script, copy / "scripts" / script)
         shutil.copy(ROOT / "security.json", copy / "security.json")
         (copy / "guides").mkdir()
-        shutil.copy(ROOT / "guides" / "index.html", copy / "guides" / "index.html")
+        shutil.copy(ROOT / "index.html", copy / "index.html")
         shutil.copytree(ROOT / "pmrs" / "data", copy / "pmrs" / "data")
         if change:
             manual_file, regulations_file = copy / "pmrs/data/manual.jsonld", copy / "pmrs/data/regulations.jsonld"
