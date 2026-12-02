@@ -19,7 +19,7 @@ const path = require("path");
 const { validate } = require("./guide-schema.js");
 const { renderDocNav } = require("./doc-nav.js");
 const { renderDocPager } = require("./doc-pager.js");
-const { toShell } = require("./shell-chrome.js");
+const { shellBody, bodyAttrs, homeScript } = require("./shell-chrome.js");
 
 const repoRoot = path.join(__dirname, "..");
 const guidesDir = repoRoot;
@@ -75,11 +75,8 @@ const FAVICON =
 
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='10' fill='%23000'/%3E%3Cg fill='none' stroke='%23e5b53b' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='9' width='12' height='12' rx='2'/%3E%3Crect x='27' y='9' width='12' height='12' rx='2'/%3E%3Crect x='9' y='27' width='12' height='12' rx='2'/%3E%3Crect x='27' y='27' width='12' height='12' rx='2'/%3E%3C/g%3E%3C/svg%3E";
 
-const BANNER = `<marin-os-banner></marin-os-banner>`;
 
-const DOC_ICON = `<svg viewBox="0 0 48 48"><path d="M24 12c-4-2-10-3-15-2v24c5-1 11 0 15 2 4-2 10-3 15-2V10c-5-1-11 0-15 2z"/><path d="M24 12v24"/></svg>`;
 
-const FOOTER = `<footer class="site-footer" role="contentinfo"><div class="footer-inner"><a href="https://marincountygov.github.io/marin-os/">MarinOS</a></div></footer><a class="app-feedback" href="https://form.asana.com/?k=qVUT83d5DBmlDiIyi-WAyQ&amp;d=23133298259496" target="_blank" rel="noreferrer">Feedback</a>`;
 
 // --- Markdown ---
 
@@ -543,10 +540,7 @@ function renderSteps(index) {
 // --- Write ---
 
 function pageShell(p, built) {
-  const breadcrumb =
-    p.slug === "index"
-      ? `<a href="../index.html">Marin Docs</a> <span aria-hidden="true">/</span> ${esc(config.name)}`
-      : `<a href="../index.html">Marin Docs</a> <span aria-hidden="true">/</span> <a href="index.html">${esc(config.name)}</a> <span aria-hidden="true">/</span> ${esc(p.title)}`;
+  const depth = path.relative(path.join(__dirname, ".."), guideDir).split(path.sep).length; // folders below the app root
   const toc = built.toc.length
     ? `<aside class="toc" aria-label="On this page"><h2>On this page</h2><ul>${built.toc.map((t) => `<li><a href="#${t.id}">${esc(t.label)}</a></li>`).join("")}</ul></aside>`
     : "";
@@ -555,7 +549,9 @@ function pageShell(p, built) {
   const mainInner = STEPS_LAYOUT && p.slug === "index"
     ? `<div class="doc-steps-intro"><h1 class="doc-title">${esc(title)}</h1><p class="doc-description">${esc(built.description)}</p><p class="doc-updated">Updated recently</p>${renderDocActions(p, ".steps-main")}</div>\n${renderSteps(p)}`
     : `<div class="doc-layout">${renderOutline(p)}<article class="content"><h1 class="doc-title">${esc(title)}</h1><p class="doc-description">${esc(built.description)}</p><p class="doc-updated">Updated recently</p>${renderDocActions(p)}\n${built.body}\n${renderPager(p)}</article>${toc}</div>`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Marin Docs</title><link rel="icon" type="image/svg+xml" href="${FAVICON}"><meta name="description" content="${esc(built.description.slice(0, 300))}"><link rel="stylesheet" href="../docs.css"></head><body><a class="skip-link" href="#main">Skip to main content</a>${BANNER}<header class="site-header"><div class="header-inner"><span class="docs-brand-icon" aria-hidden="true">${DOC_ICON}</span><nav class="breadcrumb-nav" aria-label="Breadcrumb">${breadcrumb}</nav></div></header><main id="main" class="page" tabindex="-1">${mainInner}</main>${FOOTER}<script type="application/ld+json">${ld.replace(/</g, "\\u003c")}</script><script src="../vendor/marinos/marinos.js" defer></script><script src="../doc-actions.js" defer></script></body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Marin Docs</title><link rel="icon" type="image/svg+xml" href="${FAVICON}"><meta name="description" content="${esc(built.description.slice(0, 300))}"><link rel="stylesheet" href="../docs.css"></head><body${bodyAttrs(depth)}>` +
+    shellBody(depth, mainInner) +
+    `<script type="application/ld+json">${ld.replace(/</g, "\\u003c")}</script><script src="../vendor/marinos/marinos.js" defer></script><script src="../doc-actions.js" defer></script>${homeScript(depth)}</body></html>`;
 }
 
 const built = new Map(allPages.map((p) => [p, buildPage(p, { box: isMember(p) })]));
@@ -568,7 +564,7 @@ for (const p of outputPages) {
     const stamp = fs.readFileSync(file, "utf8").match(/<p class="doc-updated">Updated [^<]*<\/p>/);
     if (stamp) out = next.replace('<p class="doc-updated">Updated recently</p>', stamp[0]);
   }
-  fs.writeFileSync(file, toShell(out, path.relative(path.join(__dirname, ".."), file).split(path.sep).join("/")));
+  fs.writeFileSync(file, out);
 }
 // The steps layout has no page for a step or for a page inside a step. The old addresses forward to the step or box.
 if (STEPS_LAYOUT) {
