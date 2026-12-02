@@ -55,11 +55,11 @@ config.specs = config.specs || [];
 config.terms = config.terms || [];
 config.links = config.links || {};
 config.pages = config.pages || {};
-const LABELS = { phase: "In this phase", limits: "Limits", training: "Training example", links: "Links", ...(config.labels || {}) };
+const LABELS = { limits: "Limits", training: "Training example", links: "Links", ...(config.labels || {}) };
 const LIFECYCLE = config.lifecycle ? config.lifecycle.steps : [];
-const LIFECYCLE_LABEL = config.lifecycle ? config.lifecycle.label : "";
-// layout "steps": the whole process is one page in the shared steps layout (the shell's nav[data-steps]); the pages that belong to a step become boxes inside it.
-const STEPS_LAYOUT = !!(config.lifecycle && config.lifecycle.layout === "steps");
+// A guide with a lifecycle is one page in the shared steps layout (the shell's nav[data-steps]); the pages that belong to a step
+// (pages.<slug>.stage) become boxes inside it, and the other pages stay pages of their own.
+const STEPS_LAYOUT = !!config.lifecycle;
 
 function esc(value) {
   return String(value ?? "")
@@ -187,9 +187,7 @@ function fail(message) {
 for (const spec of config.specs) if (!markdown.includes(spec.evidence)) fail(`spec "${spec.id}" is not in the playbook: ${spec.evidence}`);
 for (const term of config.terms) if (!markdown.includes(term.description)) fail(`term "${term.name}" is not in the playbook: ${term.description}`);
 
-// Each lifecycle step has a landing page of its own: the playbook's sentence for the step (from "How it works"), then links to
-// the pages of that phase. A page belongs to a phase through its config (pages.<slug>.stage), and the step goes to the
-// landing page, never to one of the phase's pages, so no page looks like "the" thing to do first.
+// Each lifecycle step opens with the playbook's own sentence for it (from "How it works").
 const stepTexts = new Map();
 if (config.lifecycle) {
   const stepSource = source.pages.find((pg) => pg.title === config.lifecycle.source);
@@ -200,10 +198,7 @@ if (config.lifecycle) {
     if (m) stepTexts.set(m[1], m[2]);
   }
 }
-const PHASE_PAGES = STEPS_LAYOUT ? [] : LIFECYCLE.map(({ stage, page }) => {
-  if (!stepTexts.has(stage)) fail(`${config.lifecycle.source} has no step called ${stage}`);
-  return { title: stage, slug: page, generated: "phase", intro: [], sections: [], phase: { stage, text: stepTexts.get(stage) } };
-});
+for (const { stage } of LIFECYCLE) if (!stepTexts.has(stage)) fail(`${config.lifecycle.source} has no step called ${stage}`);
 const SPECS_PAGE = config.specs.length ? config.specsPage || { title: "Content limits", description: "The length and format limits in this guide, in one place." } : null;
 const LINK_PAGES = config.linkPages || (Object.keys(config.links).length ? [{ slug: "links", title: "Links", description: "Links for this guide.", links: Object.keys(config.links) }] : []);
 for (const lp of LINK_PAGES) for (const key of lp.links) if (!config.links[key]) fail(`link page ${lp.title} names a link that is not defined: ${key}`);
@@ -212,7 +207,7 @@ const GENERATED_PAGES = [
   ...LINK_PAGES.map((lp) => ({ title: lp.title, slug: lp.slug, generated: "links", linkPage: lp, intro: [], sections: [] }))
 ];
 for (const pg of source.pages) pg.sourceTitle = pg.title;
-const allPages = [...source.pages, ...GENERATED_PAGES, ...PHASE_PAGES];
+const allPages = [...source.pages, ...GENERATED_PAGES];
 for (const [from, to] of Object.entries(config.titles || {})) {
   const pg = allPages.find((x) => x.title === from);
   if (!pg) fail(`titles names a page that is not in the playbook: ${from}`);
@@ -220,7 +215,7 @@ for (const [from, to] of Object.entries(config.titles || {})) {
 }
 const bySlug = new Map(allPages.map((p) => [p.slug, p]));
 // In the steps layout a page that names a stage is a box inside that step, not a page of its own.
-const isMember = (p) => STEPS_LAYOUT && p.generated !== "phase" && !!(config.pages[p.slug] && config.pages[p.slug].stage);
+const isMember = (p) => STEPS_LAYOUT && !!(config.pages[p.slug] && config.pages[p.slug].stage);
 const memberPages = allPages.filter(isMember);
 const outputPages = allPages.filter((p) => !isMember(p));
 const stepOf = (p) => LIFECYCLE.find((l) => l.stage === config.pages[p.slug].stage);
@@ -243,7 +238,6 @@ for (const [slug] of Object.entries(config.pages)) if (!bySlug.has(slug)) fail(`
 for (const term of config.terms) if (!bySlug.has(term.page)) fail(`term "${term.name}" names a missing page: ${term.page}`);
 for (const [slug, cfg] of Object.entries(config.pages)) if (cfg.stage && !LIFECYCLE.some((l) => l.stage === cfg.stage)) fail(`page ${slug} names a stage that is not in the lifecycle: ${cfg.stage}`);
 for (const stage of LIFECYCLE) if (!allPages.some((x) => config.pages[x.slug] && config.pages[x.slug].stage === stage.stage)) fail(`no page belongs to the lifecycle step ${stage.stage}`);
-for (const stage of LIFECYCLE) if (!STEPS_LAYOUT && !bySlug.has(stage.page)) fail(`lifecycle stage "${stage.stage}" names a missing page: ${stage.page}`);
 
 const pageConfig = (p) => config.pages[p.slug] || {};
 
@@ -273,19 +267,6 @@ function specsTable(ids) {
     .map((s) => `<tr><th scope="row">${esc(s.label)}</th><td>${esc(specText(s))}</td></tr>`)
     .join("");
   return `<table class="guide-specs"><thead><tr><th scope="col">Content</th><th scope="col">Limit</th></tr></thead><tbody>${rows}</tbody></table>`;
-}
-
-// The lifecycle is a way around the guide, not page content, so it is drawn above the page (outside .content). The step
-// the page belongs to carries aria-current="step". Every step is a link to its landing page, except on that landing page
-// itself, where it is plain text because a link to the page you are on does nothing.
-function renderLifecycle(current, slug) {
-  return `<nav class="doc-steps" aria-label="${esc(LIFECYCLE_LABEL)}"><ol>${LIFECYCLE
-    .map(({ stage, page }) => {
-      const isCurrent = stage === current;
-      if (isCurrent && page === slug) return `<li><span aria-current="step">${esc(stage)}</span></li>`;
-      return `<li><a href="${fileFor(page)}"${isCurrent ? ' aria-current="step"' : ""}>${esc(stage)}</a></li>`;
-    })
-    .join("")}</ol></nav>`;
 }
 
 // --- Page chrome ---
@@ -348,8 +329,7 @@ function renderLinksSection(p) {
   };
 }
 
-// The guide's home page: where each part of the guide begins, not a copy of the menu. The lifecycle steps carry the
-// playbook's own sentence for each step; the other lists give every page with its first sentence.
+// The guide's home page: where each part of the guide begins, not a copy of the menu: every page with its first sentence.
 // Without a home config the home page lists each group of the menu, with the first sentence of every page.
 function defaultHomeSections() {
   return config.groups
@@ -363,38 +343,23 @@ function renderHome(p) {
   const toc = [];
   const sections = config.home ? config.home.sections : defaultHomeSections();
   for (const sec of sections) {
-    let intro = "";
-    let items;
-    if (sec.lifecycle) {
-      const source = p.sections.find((x) => x.title === sec.source);
-      intro = source ? source.blocks.filter((b) => b.type === "p" && !b.text.startsWith("**")).map(renderBlock).join("") : "";
-      items = LIFECYCLE.map(({ stage, page }, i) => card(fileFor(page), `${i + 1}. ${stage}`, stepTexts.get(stage)));
-    } else {
-      items = sec.pages.map((title) => {
-        const target = allPages.find((x) => x.title === title);
-        if (!target) fail(`home lists a page that is not in the playbook: ${title}`);
-        return card(fileFor(target.slug), target.title, summaryOf(target));
-      });
-    }
+    const items = sec.pages.map((title) => {
+      const target = allPages.find((x) => x.title === title);
+      if (!target) fail(`home lists a page that is not in the playbook: ${title}`);
+      return card(fileFor(target.slug), target.title, summaryOf(target));
+    });
     toc.push({ id: sec.id, label: sec.title });
-    out.push(`<section class="section" id="${sec.id}"><h2>${esc(sec.title)}</h2>${intro}<ul class="guide-quick-links">${items.join("")}</ul></section>`);
+    out.push(`<section class="section" id="${sec.id}"><h2>${esc(sec.title)}</h2><ul class="guide-quick-links">${items.join("")}</ul></section>`);
   }
   return { html: out.join("\n"), toc };
 }
 
 // One sentence about a page, for a list of links: its first paragraph.
 function summaryOf(p) {
-  if (p.generated === "phase") return p.phase.text;
   if (p.generated === "specs") return SPECS_PAGE.description;
   if (p.generated === "links") return p.linkPage.description;
   const first = p.intro[0];
   return first && first.type === "p" ? plain(first.text) : "";
-}
-
-function phaseOf(p) {
-  const stage = pageConfig(p).stage;
-  const step = stage && LIFECYCLE.find((l) => l.stage === stage);
-  return step && p.generated !== "phase" ? bySlug.get(step.page) : null;
 }
 
 function buildPage(p, options = {}) {
@@ -411,12 +376,6 @@ function buildPage(p, options = {}) {
     parts.push(`<ul class="guide-quick-links">${p.linkPage.links.map((key) => config.links[key])
       .map((l) => `<li><a href="${l.url}" target="_blank" rel="noreferrer"><span class="guide-quick-links__question">${esc(l.label)}</span><span class="guide-quick-links__text">${esc(l.description)}</span><span class="guide-quick-links__text">${esc(new URL(l.url).host + new URL(l.url).pathname.replace(/\/$/, ""))}</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>`)
       .join("")}</ul>`);
-  } else if (p.generated === "phase") {
-    description = p.phase.text;
-    const members = outlinePages.filter((x) => pageConfig(x).stage === p.phase.stage);
-    parts.push(`<section class="section" id="pages"><h2>${esc(LABELS.phase)}</h2><ul class="guide-quick-links">${members
-      .map((x) => `<li><a href="${fileFor(x.slug)}"><span class="guide-quick-links__question">${esc(x.title)}</span><span class="guide-quick-links__text">${esc(summaryOf(x))}</span></a></li>`)
-      .join("")}</ul></section>`);
   } else {
     const first = intro[0];
     if (first && first.type === "p") {
@@ -458,7 +417,7 @@ function buildPage(p, options = {}) {
     toc.push({ id: links.id, label: links.label });
     parts.push(links.html);
   }
-  return { description, toc, body: parts.join("\n"), stage: p.generated === "phase" ? p.phase.stage : cfg.stage };
+  return { description, toc, body: parts.join("\n"), stage: cfg.stage };
 }
 
 // --- JSON-LD ---
@@ -534,7 +493,7 @@ function guideLd(builtPages) {
               mainEntity: {
                 "@type": "HowTo",
                 name: `${config.name}: ${config.lifecycle.label}`,
-                step: LIFECYCLE.map((step, i) => ({ "@type": "HowToStep", position: i + 1, name: step.stage, url: STEPS_LAYOUT ? `${config.baseUrl}/#${step.page}` : pageUrl(bySlug.get(step.page)) }))
+                step: LIFECYCLE.map((step, i) => ({ "@type": "HowToStep", position: i + 1, name: step.stage, url: `${config.baseUrl}/#${step.page}` }))
               }
             }
           : {})
@@ -587,7 +546,7 @@ function pageShell(p, built) {
   const breadcrumb =
     p.slug === "index"
       ? `<a href="../index.html">Marin Docs</a> <span aria-hidden="true">/</span> ${esc(config.name)}`
-      : `<a href="../index.html">Marin Docs</a> <span aria-hidden="true">/</span> <a href="index.html">${esc(config.name)}</a> <span aria-hidden="true">/</span> ${phaseOf(p) ? `<a href="${fileFor(phaseOf(p).slug)}">${esc(phaseOf(p).title)}</a> <span aria-hidden="true">/</span> ` : ""}${esc(p.title)}`;
+      : `<a href="../index.html">Marin Docs</a> <span aria-hidden="true">/</span> <a href="index.html">${esc(config.name)}</a> <span aria-hidden="true">/</span> ${esc(p.title)}`;
   const toc = built.toc.length
     ? `<aside class="toc" aria-label="On this page"><h2>On this page</h2><ul>${built.toc.map((t) => `<li><a href="#${t.id}">${esc(t.label)}</a></li>`).join("")}</ul></aside>`
     : "";
@@ -595,7 +554,7 @@ function pageShell(p, built) {
   const ld = JSON.stringify({ "@context": "https://schema.org", ...pageLd(p, built) });
   const mainInner = STEPS_LAYOUT && p.slug === "index"
     ? `<div class="doc-steps-intro"><h1 class="doc-title">${esc(title)}</h1><p class="doc-description">${esc(built.description)}</p><p class="doc-updated">Updated recently</p>${renderDocActions(p, ".steps-main")}</div>\n${renderSteps(p)}`
-    : `${LIFECYCLE.length && !STEPS_LAYOUT && (p.slug === "index" || built.stage || pageConfig(p).lifecycle) ? renderLifecycle(built.stage, p.slug) : ""}<div class="doc-layout">${renderOutline(p)}<article class="content"><h1 class="doc-title">${esc(title)}</h1><p class="doc-description">${esc(built.description)}</p><p class="doc-updated">Updated recently</p>${renderDocActions(p)}\n${built.body}\n${renderPager(p)}</article>${toc}</div>`;
+    : `<div class="doc-layout">${renderOutline(p)}<article class="content"><h1 class="doc-title">${esc(title)}</h1><p class="doc-description">${esc(built.description)}</p><p class="doc-updated">Updated recently</p>${renderDocActions(p)}\n${built.body}\n${renderPager(p)}</article>${toc}</div>`;
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Marin Docs</title><link rel="icon" type="image/svg+xml" href="${FAVICON}"><meta name="description" content="${esc(built.description.slice(0, 300))}"><link rel="stylesheet" href="../docs.css"></head><body><a class="skip-link" href="#main">Skip to main content</a>${BANNER}<header class="site-header"><div class="header-inner"><span class="docs-brand-icon" aria-hidden="true">${DOC_ICON}</span><nav class="breadcrumb-nav" aria-label="Breadcrumb">${breadcrumb}</nav></div></header><main id="main" class="page" tabindex="-1">${mainInner}</main>${FOOTER}<script type="application/ld+json">${ld.replace(/</g, "\\u003c")}</script><script src="../vendor/marinos/marinos.js" defer></script><script src="../doc-actions.js" defer></script></body></html>`;
 }
 
