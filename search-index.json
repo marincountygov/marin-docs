@@ -8,7 +8,7 @@
    "kind": "PMR"
   },
   {
-   "src": "guides/engage-marin/search.json",
+   "src": "engage-marin/search.json",
    "kind": "Guide"
   }
  ],
@@ -20,7 +20,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Engage Marin is the County of Marin's online community engagement platform. It gives people a simple way to share ideas, give feedback, and help shape County decisions.",
-   "h": "guides/engage-marin/about-engage-marin.html"
+   "h": "engage-marin/about-engage-marin.html"
   },
   {
    "k": "Guide",
@@ -29,7 +29,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Every question has an About page that gives people more background.",
-   "h": "guides/engage-marin/about-page.html"
+   "h": "engage-marin/about-page.html"
   },
   {
    "k": "Guide",
@@ -38,7 +38,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Review the public experience before you publish.",
-   "h": "guides/engage-marin/before-launch.html"
+   "h": "engage-marin/before-launch.html"
   },
   {
    "k": "Guide",
@@ -47,7 +47,7 @@
     "Engage Marin Playbook"
    ],
    "d": "A successful Engage Marin effort starts with a clear purpose and ends with a clear account of what the County learned.",
-   "h": "guides/engage-marin/before-you-begin.html"
+   "h": "engage-marin/before-you-begin.html"
   },
   {
    "k": "Guide",
@@ -56,7 +56,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Use approved Engage Marin logos, graphics, and templates when promoting your engagement.",
-   "h": "guides/engage-marin/brand-assets.html"
+   "h": "engage-marin/brand-assets.html"
   },
   {
    "k": "Guide",
@@ -65,7 +65,7 @@
     "Engage Marin Playbook"
    ],
    "d": "A campaign brings several related questions together under one larger effort.",
-   "h": "guides/engage-marin/campaigns.html"
+   "h": "engage-marin/campaigns.html"
   },
   {
    "k": "Guide",
@@ -74,7 +74,7 @@
     "Engage Marin Playbook"
    ],
    "d": "End participation, review results, and publish a recap with next steps.",
-   "h": "guides/engage-marin/close.html"
+   "h": "engage-marin/close.html"
   },
   {
    "k": "Guide",
@@ -83,7 +83,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Closing a question ends new ideas, comments, and votes. People can still read the conversation.",
-   "h": "guides/engage-marin/closing-out.html"
+   "h": "engage-marin/closing-out.html"
   },
   {
    "k": "Guide",
@@ -92,7 +92,7 @@
     "Engage Marin Playbook"
    ],
    "d": "The Engage Marin Community Guidelines help create a respectful, welcoming, and productive space for everyone.",
-   "h": "guides/engage-marin/community-guidelines.html"
+   "h": "engage-marin/community-guidelines.html"
   },
   {
    "k": "Guide",
@@ -101,7 +101,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Partners help bring more people into the conversation through trusted community connections.",
-   "h": "guides/engage-marin/community-partners.html"
+   "h": "engage-marin/community-partners.html"
   },
   {
    "k": "Guide",
@@ -110,7 +110,7 @@
     "Engage Marin Playbook"
    ],
    "d": "The length and format limits in this playbook, in one place.",
-   "h": "guides/engage-marin/content-limits.html"
+   "h": "engage-marin/content-limits.html"
   },
   {
    "k": "Guide",
@@ -119,7 +119,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Start a question or campaign. Add an About page, welcome video, and kickoff update.",
-   "h": "guides/engage-marin/create.html"
+   "h": "engage-marin/create.html"
   },
   {
    "k": "Guide",
@@ -128,13 +128,13 @@
     "Engage Marin Playbook"
    ],
    "d": "Once your question is live, people can share ideas, comment, and vote when those features are enabled.",
-   "h": "guides/engage-marin/during-engagement.html"
+   "h": "engage-marin/during-engagement.html"
   },
   {
    "k": "Guide",
    "n": "Engage Marin Playbook",
    "d": "Start with a question. End with an answer.",
-   "h": "guides/engage-marin/index.html"
+   "h": "engage-marin/index.html"
   },
   {
    "k": "Guide",
@@ -143,7 +143,7 @@
     "Engage Marin Playbook"
    ],
    "d": "This fictional example shows how the parts of an Engage Marin effort work together.",
-   "h": "guides/engage-marin/example-engagement.html"
+   "h": "engage-marin/example-engagement.html"
   },
   {
    "k": "Guide",
@@ -152,7 +152,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Every question should begin with a welcome post. This starts the conversation and shows that someone is listening.",
-   "h": "guides/engage-marin/first-post.html"
+   "h": "engage-marin/first-post.html"
   },
   {
    "k": "Guide",
@@ -161,7 +161,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Engage Marin helps you manage community engagement from start to finish. You can ask one question or bring several related questions together in a campaign.",
-   "h": "guides/engage-marin/how-it-works.html"
+   "h": "engage-marin/how-it-works.html"
   },
   {
    "k": "Guide",
@@ -170,7 +170,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Publish your engagement and invite people through County and partner channels.",
-   "h": "guides/engage-marin/launch.html"
+   "h": "engage-marin/launch.html"
   },
   {
    "k": "Guide",
@@ -179,7 +179,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Engage Marin 101 on Marin Learn: notes, slides, and a quiz.",
-   "h": "guides/engage-marin/learn.html"
+   "h": "engage-marin/learn.html"
   },
   {
    "k": "Guide",
@@ -188,7 +188,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Where to find Engage Marin and its Community Guidelines.",
-   "h": "guides/engage-marin/links.html"
+   "h": "engage-marin/links.html"
   },
   {
    "k": "Guide",
@@ -197,7 +197,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Engage Marin uses automated tools and human review to help keep conversations safe and respectful.",
-   "h": "guides/engage-marin/moderation.html"
+   "h": "engage-marin/moderation.html"
   },
   {
    "k": "Guide",
@@ -206,7 +206,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Follow ideas, comments, votes, and participation.",
-   "h": "guides/engage-marin/monitor.html"
+   "h": "engage-marin/monitor.html"
   },
   {
    "k": "Guide",
@@ -215,7 +215,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Set themes to group related ideas and understand what people share.",
-   "h": "guides/engage-marin/organize.html"
+   "h": "engage-marin/organize.html"
   },
   {
    "k": "Guide",
@@ -224,7 +224,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Publishing your question is only the first step. Outreach helps people find it and understand why they should participate.",
-   "h": "guides/engage-marin/outreach.html"
+   "h": "engage-marin/outreach.html"
   },
   {
    "k": "Guide",
@@ -233,7 +233,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Work with trusted community groups to shape outreach and reach more people.",
-   "h": "guides/engage-marin/partner.html"
+   "h": "engage-marin/partner.html"
   },
   {
    "k": "Guide",
@@ -242,7 +242,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Decide what you want to learn, who you want to hear from, and how you'll use their feedback.",
-   "h": "guides/engage-marin/plan.html"
+   "h": "engage-marin/plan.html"
   },
   {
    "k": "Guide",
@@ -251,7 +251,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Use Updates to keep people informed.",
-   "h": "guides/engage-marin/post-updates.html"
+   "h": "engage-marin/post-updates.html"
   },
   {
    "k": "Guide",
@@ -260,7 +260,7 @@
     "Engage Marin Playbook"
    ],
    "d": "A question is where people share ideas, comment, and vote.",
-   "h": "guides/engage-marin/questions.html"
+   "h": "engage-marin/questions.html"
   },
   {
    "k": "Guide",
@@ -269,7 +269,7 @@
     "Engage Marin Playbook"
    ],
    "d": "You don't need every detail worked out before reaching out.",
-   "h": "guides/engage-marin/ready-to-start.html"
+   "h": "engage-marin/ready-to-start.html"
   },
   {
    "k": "Guide",
@@ -278,7 +278,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Use Themes to group related ideas and understand common interests.",
-   "h": "guides/engage-marin/set-themes.html"
+   "h": "engage-marin/set-themes.html"
   },
   {
    "k": "Guide",
@@ -287,7 +287,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Post updates when appropriate to share progress and keep people informed.",
-   "h": "guides/engage-marin/update.html"
+   "h": "engage-marin/update.html"
   },
   {
    "k": "Guide",
@@ -296,7 +296,7 @@
     "Engage Marin Playbook"
    ],
    "d": "A welcome video makes the conversation more personal and helps build trust. You can add videos to campaigns and questions.",
-   "h": "guides/engage-marin/welcome-video.html"
+   "h": "engage-marin/welcome-video.html"
   },
   {
    "k": "Guide",
@@ -305,7 +305,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Engage Marin makes community engagement easier, but a successful effort still takes planning, outreach, and follow-through.",
-   "h": "guides/engage-marin/what-to-expect.html"
+   "h": "engage-marin/what-to-expect.html"
   },
   {
    "k": "Guide",
@@ -314,7 +314,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Good engagement starts with trust.",
-   "h": "guides/engage-marin/why-partners-matter.html"
+   "h": "engage-marin/why-partners-matter.html"
   },
   {
    "k": "Guide",
@@ -323,7 +323,7 @@
     "Engage Marin Playbook"
    ],
    "d": "Engage Marin provides the tools and support. Your team brings the subject knowledge and stays involved throughout the conversation.",
-   "h": "guides/engage-marin/your-commitment.html"
+   "h": "engage-marin/your-commitment.html"
   },
   {
    "k": "PMR",

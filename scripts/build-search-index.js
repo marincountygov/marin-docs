@@ -4,11 +4,11 @@
 //
 // Each entry is { "k": kind, "n": name, "a": other names, "d": one plain line, "h": where it opens }, with "h" relative to "base".
 //   SOP    each standard operating procedure (sop/*.html)
-//   Guide  each page of each guide (guides/<guide>/*.html), with the guide's name as another name
+//   Guide  each page of each guide (<guide>/*.html), with the guide's name as another name
 //   PMR    each Personnel Management Regulation (pmrs/pmr-*.html) and each of its numbered sections
 // It reads the built pages, so every entry opens a page that exists. Only the SOPs that are listed (sop/sops.json) are in it.
 // It also writes one search file for each set, read by the search box in that set's left navigation and on its list page:
-//   pmrs/search.json, guides/<guide>/search.json, sop/search.json
+//   pmrs/search.json, <guide>/search.json, sop/search.json
 // Each is a list of { n: name, p: the document it is in, h: where it opens (relative to the file), t: its text }, one entry for every document and every section.
 // They are large (the regulations are about 400 KB) and are loaded only when a person clicks into a search box.
 // Built from the pages; do not edit by hand.
@@ -54,14 +54,14 @@ entries.push(...sops.sort(byName));
 
 // Guides: every page of every guide. A guide's name is another name for each of its pages.
 const guideNames = {};
-for (const item of JSON.parse(read("guides/guides.json"))["@graph"][0].itemListElement) {
+for (const item of JSON.parse(read("guides.json"))["@graph"][0].itemListElement) {
   const slug = item.item["@id"].split("/").pop();
   guideNames[slug] = item.item.name;
 }
 const guides = [];
 for (const slug of Object.keys(guideNames).sort()) {
   if (HIDDEN_GUIDES.has(slug)) continue;
-  const dir = `guides/${slug}`;
+  const dir = slug;
   if (!fs.existsSync(path.join(ROOT, dir))) continue;
   for (const file of pages(dir)) {
     const html = read(file);
@@ -119,7 +119,7 @@ function pageEntries(file, dir) {
   return [{ n: title, p: "", h: href, t: norm(one(html, /<p class="doc-description">(.*?)<\/p>/)) }, ...sectionsOf(html).map((x) => ({ n: x.heading, p: title, h: `${href}#${x.id}`, t: x.body }))];
 }
 for (const slug of Object.keys(guideNames).sort()) {
-  const dir = `guides/${slug}`;
+  const dir = slug;
   if (fs.existsSync(path.join(ROOT, dir))) setFiles.set(`${dir}/search.json`, pages(dir).flatMap((f) => pageEntries(f, dir)));
 }
 const pmrSet = [];
@@ -145,7 +145,7 @@ const doc = {
   // The full text of each set, for a search box that shows where the words are (a snippet) and highlights them on arrival.
   // Large, so a box loads these only after a person starts to search. When a box reads them it uses them in place of this list's
   // entries of the same kind (the set files have every section as well as every document).
-  sets: [{ src: "pmrs/search.json", kind: "PMR" }, ...Object.keys(guideNames).sort().filter((g) => !HIDDEN_GUIDES.has(g) && fs.existsSync(path.join(ROOT, `guides/${g}`))).map((g) => ({ src: `guides/${g}/search.json`, kind: "Guide" }))],
+  sets: [{ src: "pmrs/search.json", kind: "PMR" }, ...Object.keys(guideNames).sort().filter((g) => !HIDDEN_GUIDES.has(g) && fs.existsSync(path.join(ROOT, g))).map((g) => ({ src: `${g}/search.json`, kind: "Guide" }))],
   entries: entries.map((e) => ({ k: e.k, n: e.n, ...(e.a.length ? { a: e.a } : {}), d: e.d, h: e.h })),
 };
 const out = `${JSON.stringify(doc, null, 1)}\n`;

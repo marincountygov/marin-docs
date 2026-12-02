@@ -55,7 +55,8 @@ def visible_text(html: str) -> str:
     return "".join(parser.parts)
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = sorted(p for p in [ROOT / "index.html", *(p for p in (ROOT / "guides").rglob("*.html") if p != ROOT / "guides" / "index.html"), *(ROOT / "sop").rglob("*.html")])  # guides/index.html is a forwarding page
+GUIDE_FOLDERS = ["engage-marin", "public-engagement-plan"]  # the Playbook, and the Public Engagement Plan (hidden)
+PAGES = sorted(p for p in [ROOT / "index.html", *(p for folder in GUIDE_FOLDERS for p in (ROOT / folder).rglob("*.html")), *(ROOT / "sop").rglob("*.html")])
 UPDATED = re.compile(r'<p class="doc-updated">Updated [^<]*</p>')
 
 
@@ -91,7 +92,7 @@ class PageTests(unittest.TestCase):
 
     def test_guides_are_current(self):
         """Every guide built from Markdown matches what the generator makes from its source and config."""
-        guides = sorted(p.parent.parent.name for p in (ROOT / "guides").glob("*/data/guide.json"))
+        guides = sorted(p.parent.parent.name for p in ROOT.glob("*/data/guide.json"))
         self.assertIn("engage-marin", guides)
         with tempfile.TemporaryDirectory() as temp:
             copy = Path(temp) / "repo"
@@ -99,12 +100,14 @@ class PageTests(unittest.TestCase):
             for script in ("build-guide.js", "guide-schema.js", "doc-nav.js", "doc-pager.js", "shell-chrome.js", "sync-security-meta.py"):
                 shutil.copy(ROOT / "scripts" / script, copy / "scripts" / script)
             shutil.copy(ROOT / "security.json", copy / "security.json")
-            shutil.copytree(ROOT / "guides", copy / "guides")
+            shutil.copytree(ROOT / "schema", copy / "schema")
+            for slug in guides:
+                shutil.copytree(ROOT / slug, copy / slug)
             result = subprocess.run(["node", "scripts/build-guide.js"], cwd=copy, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             stale = []
             for slug in guides:
-                guide = Path("guides") / slug
+                guide = Path(slug)
                 for page in sorted([*(ROOT / guide).glob("*.html"), ROOT / guide / "structured-data.json"]):
                     made = copy / guide / page.name
                     if UPDATED.sub("", page.read_text(encoding="utf-8")) != UPDATED.sub("", made.read_text(encoding="utf-8")):
@@ -119,8 +122,8 @@ class PageTests(unittest.TestCase):
             for script in ("build-guide.js", "guide-schema.js", "doc-nav.js", "doc-pager.js", "shell-chrome.js", "sync-security-meta.py"):
                 shutil.copy(ROOT / "scripts" / script, copy / "scripts" / script)
             shutil.copy(ROOT / "security.json", copy / "security.json")
-            shutil.copytree(ROOT / "guides/schema", copy / "guides/schema")
-            guide = copy / "guides/handbook"
+            shutil.copytree(ROOT / "schema", copy / "schema")
+            guide = copy / "handbook"
             (guide / "source").mkdir(parents=True)
             (guide / "data").mkdir()
             (guide / "source/handbook.md").write_text(
@@ -128,7 +131,7 @@ class PageTests(unittest.TestCase):
                 encoding="utf-8")
             (guide / "data/guide.json").write_text(json.dumps({
                 "slug": "handbook", "name": "Team Handbook", "description": "How the team works.", "audience": "County of Marin staff",
-                "publisher": "County of Marin", "baseUrl": "https://data.marincounty.gov/guides/handbook", "source": "../source/handbook.md",
+                "publisher": "County of Marin", "baseUrl": "https://data.marincounty.gov/handbook", "source": "../source/handbook.md",
                 "indexPage": "Welcome", "titles": {"Welcome": "Team Handbook"},
                 "groups": [{"name": "Overview", "pages": ["Team Handbook"]}, {"name": "Working together", "pages": ["Meetings", "Contacts"]}]}), encoding="utf-8")
             result = subprocess.run(["node", "scripts/build-guide.js", "handbook"], cwd=copy, capture_output=True, text=True)
@@ -137,7 +140,7 @@ class PageTests(unittest.TestCase):
             home = (guide / "index.html").read_text(encoding="utf-8")
             self.assertIn("Working together", home)
             self.assertIn('href="meetings.html"', home)
-            self.assertNotIn("guide-lifecycle", home, "No lifecycle bar when the guide has no lifecycle")
+            self.assertNotIn("doc-steps", home, "No lifecycle bar when the guide has no lifecycle")
             data = json.loads((guide / "structured-data.json").read_text(encoding="utf-8"))
             self.assertEqual(len(data["@graph"][0]["hasPart"]), 3)
             # A bad config is refused with a plain message.
@@ -147,11 +150,11 @@ class PageTests(unittest.TestCase):
             self.assertIn('is missing "name"', bad.stderr)
 
     def test_guide_configs_match_the_schema(self):
-        """Each guide's data/guide.json is valid against guides/schema/guide.schema.json, and a bad one is refused."""
-        for config in sorted((ROOT / "guides").glob("*/data/guide.json")):
+        """Each guide's data/guide.json is valid against schema/guide.schema.json, and a bad one is refused."""
+        for config in sorted(ROOT.glob("*/data/guide.json")):
             result = subprocess.run(["node", "-e", """
               const { validate } = require('./scripts/guide-schema.js');
-              const schema = require('./guides/schema/guide.schema.json');
+              const schema = require('./schema/guide.schema.json');
               const data = require(process.argv[1]);
               const errors = validate(schema, data);
               const bad = validate(schema, { ...data, unexpected: true });
@@ -163,10 +166,10 @@ class PageTests(unittest.TestCase):
             self.assertTrue(out["refused"], "an unknown setting must be refused")
 
     def test_engage_marin_structured_data(self):
-        data = json.loads((ROOT / "guides/engage-marin/structured-data.json").read_text(encoding="utf-8"))
+        data = json.loads((ROOT / "engage-marin/structured-data.json").read_text(encoding="utf-8"))
         graph = {node.get("@type"): node for node in data["@graph"]}
         guide = graph["CreativeWork"]
-        pages = sorted((ROOT / "guides/engage-marin").glob("*.html"))
+        pages = sorted((ROOT / "engage-marin").glob("*.html"))
         self.assertEqual(len(guide["hasPart"]), len(pages), "every page is listed in the guide's hasPart")
         steps = guide["mainEntity"]["step"]
         self.assertEqual([s["name"] for s in steps], ["Plan", "Create", "Partner", "Launch", "Monitor", "Organize", "Update", "Close"])
@@ -233,7 +236,7 @@ class PageTests(unittest.TestCase):
 
     def test_every_document_has_the_set_navigation(self):
         """Each guide page, PMR and SOP has the left navigation (scripts/doc-nav.js), with exactly one current link: its own page."""
-        pages = [p for p in (ROOT / "guides").glob("*/*.html")]
+        pages = [p for folder in GUIDE_FOLDERS for p in (ROOT / folder).glob("*.html")]
         pages += [p for p in (ROOT / "pmrs").glob("pmr-*.html")]
         pages += self.listed_sop_pages()
         self.assertGreater(len(pages), 60)
@@ -268,7 +271,7 @@ class PageTests(unittest.TestCase):
 
     def test_pages_use_the_shell_to_highlight_searched_words(self):
         """The shell marks the words a search kept for the page (marinSearchHighlight); no page carries a script of its own for it."""
-        pages = list((ROOT / "pmrs").glob("pmr-*.html")) + list((ROOT / "guides").glob("*/*.html")) + self.listed_sop_pages()
+        pages = list((ROOT / "pmrs").glob("pmr-*.html")) + [p for folder in GUIDE_FOLDERS for p in (ROOT / folder).glob("*.html")] + self.listed_sop_pages()
         for page in pages:
             self.assertNotIn("doc-highlight.js", page.read_text(encoding="utf-8"), page.name)
         self.assertIn("marinSearchHighlight", (ROOT / "vendor" / "marinos" / "marinos.js").read_text(encoding="utf-8"), "the installed shell has the highlighter")
@@ -283,7 +286,6 @@ class PageTests(unittest.TestCase):
         for script in ("build-pmrs.js", "doc-nav.js", "doc-pager.js", "doc-details.js", "shell-chrome.js", "sync-security-meta.py"):
             shutil.copy(ROOT / "scripts" / script, copy / "scripts" / script)
         shutil.copy(ROOT / "security.json", copy / "security.json")
-        (copy / "guides").mkdir()
         shutil.copy(ROOT / "index.html", copy / "index.html")
         shutil.copytree(ROOT / "pmrs" / "data", copy / "pmrs" / "data")
         if change:

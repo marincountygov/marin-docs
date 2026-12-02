@@ -227,21 +227,19 @@
   .doc-pager,
   .doc-actions,
   .heading-anchor,
-  .guide-lifecycle,
+  .doc-steps,
   .docs-toc,
   .toc,
   .app-test-banner {
     display: none !important;
   }
 
-  main .guide-layout,
-  main .pmr-layout,
+  main .doc-layout,
   main .docs-layout {
     display: block;
   }
 
-  main .guide-layout article,
-  main .pmr-layout article,
+  main .doc-layout article,
   main .docs-layout article,
   main article.content {
     max-width: none;
