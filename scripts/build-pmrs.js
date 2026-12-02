@@ -10,7 +10,7 @@ const ROOT = path.resolve(__dirname, "..");
 const { renderDocNav } = require("./doc-nav.js");
 const { renderDocPager } = require("./doc-pager.js");
 const { renderDocDetails } = require("./doc-details.js");
-const { shellBody, bodyAttrs, homeScript } = require("./shell-chrome.js");
+const { shellBody, bodyAttrs } = require("./shell-chrome.js");
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, "pmrs/data", f), "utf8"))["@graph"];
 const manual = read("manual.jsonld");
 const regs = read("regulations.jsonld");
@@ -46,7 +46,7 @@ const head = (title, description) => base.slice(0, base.indexOf("<title>")) + `<
   base.slice(base.indexOf("</title>") + 8, base.indexOf("<meta name=\"description\"")).replace(/<link rel="stylesheet"[^>]*>/, "") +
   `<meta name="description" content="${esc(description)}"><link rel="stylesheet" href="../docs.css"></head><body${bodyAttrs(1)}>`;
 const page = (title, description, body) =>
-  head(title, description) + shellBody(1, body) + `<script src="../vendor/marinos/marinos.js" defer></script>${homeScript(1)}</body></html>`;
+  head(title, description) + shellBody(1, body) + `<script src="../vendor/marinos/marinos.js" defer></script></body></html>`;
 const anchor = (id) => `<a class="heading-anchor" href="#${id}" aria-label="Link to this section">#</a>`;
 const heading = (id, text) => `<h2 id="${id}">${text}${anchor(id)}</h2>`;
 // The data keeps a list as lines that begin "1. " (a numbered list) or "- " (a bulleted one), as the source page's lists are. Show them as lists.

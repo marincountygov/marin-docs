@@ -24,8 +24,7 @@ function shellBody(depth, content, mainClass = "page") {
     `<main id="main" class="${mainClass}" tabindex="-1"><div id="app-status-message" class="visually-hidden" role="status" aria-live="polite"></div><div id="start" data-tab-section="start">${content}</div>${info(root)}</main>${footer()}`;
 }
 
-// The attributes the body needs, and the script that points the title link at the app's root (the shell's title link is "./", right on the home page only).
+// The attributes the body needs: data-app-root sends the shell's app-name link and its marin.yml lookup to the app's root.
 const bodyAttrs = (depth) => ` data-app-id="marin-docs" data-app-root="${rootOf(depth)}"`;
-const homeScript = (depth) => `<script src="${rootOf(depth)}app-home.js" defer></script>`;
 
-module.exports = { shellBody, bodyAttrs, homeScript, depthOf };
+module.exports = { shellBody, bodyAttrs, depthOf };
