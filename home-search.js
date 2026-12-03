@@ -1,5 +1,5 @@
 // The search box on the Marin Docs home page: type a word, see the procedures, guide pages and Personnel Management Regulations
-// that have it, and the County's organizations, programs, places and services, grouped by kind.
+// that have it, and the County's organizations, programs, places, services, people, projects and events, grouped by kind.
 // It is plain on purpose. Lower case, accents ignored, every word typed must match the start of a word in a name, an other name or a description.
 // Two lists feed it: search-index.json (built from the pages of this app by scripts/build-search-index.js) and
 // data/search-index.json (copied from marin-data, opened on its pages in Marin Pulse).
