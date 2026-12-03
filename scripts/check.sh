@@ -47,6 +47,8 @@ if [[ -f "$ROOT_DIR/vendor/marinos/audit-filter-column.py" ]]; then
 fi
 # Heading levels, form field names and the main landmark (App Shell 2.11.0); it must list no problems.
 python3 "$ROOT_DIR/vendor/marinos/audit-a11y.py" "$ROOT_DIR" --fail
+# The home page cards match home.json (App Shell 2.17.0).
+python3 "$ROOT_DIR/vendor/marinos/build-home.py" "$ROOT_DIR" --check
 
 if command -v node >/dev/null 2>&1; then
   node --check "$ROOT_DIR/scripts/build-guide.js"

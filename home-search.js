@@ -1,5 +1,5 @@
 // The search box on the Marin Docs home page: type a word, see the procedures, guide pages and Personnel Management Regulations
-// that have it, and the County's organizations, programs, places and services, grouped by kind.
+// that have it, and the County's organizations, programs, places, services, people, projects and events, grouped by kind.
 // It is plain on purpose. Lower case, accents ignored, every word typed must match the start of a word in a name, an other name or a description.
 // Two lists feed it: search-index.json (built from the pages of this app by scripts/build-search-index.js) and
 // data/search-index.json (copied from marin-data, opened on its pages in Marin Pulse).
@@ -13,8 +13,10 @@
   if (!box || !input || !statusEl || !resultsEl || !grid) return;
   box.hidden = false;
 
-  const KINDS = ["Guide", "PMR", "Organization", "Program", "Place", "Service", "Person"];
-  const PLURAL = { Guide: "Engage Marin Playbook", PMR: "Personnel Management Regulations", Organization: "Organizations", Program: "Programs", Place: "Places", Service: "Services", Person: "People" };
+  // This app's own kinds come first; the County's kinds, their order and their headings come from marin-data's list ("kinds").
+  const OWN = [["Guide", "Engage Marin Playbook"], ["PMR", "Personnel Management Regulations"]];
+  let KINDS = OWN.map(([k]) => k);
+  let PLURAL = Object.fromEntries(OWN);
   const SHOWN = 60; // the most results listed; the count says how many there are
   const plain = (text) => String(text || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const words = (text) => window.marinSearchWords(text);
@@ -37,6 +39,9 @@
   const load = () => {
     if (!loading) {
       loading = Promise.all([read("search-index.json"), read("data/search-index.json")]).then(([docs, data]) => {
+        const county = (data && data.kinds) || [];
+        KINDS = [...OWN.map(([k]) => k), ...county.map((x) => x.k)];
+        PLURAL = { ...Object.fromEntries(OWN), ...Object.fromEntries(county.map((x) => [x.k, x.plural])) };
         const sets = (docs && docs.sets) || [];
         return Promise.all(sets.map((set) => read(set.src).then((list) => ({ set, list })))).then((loaded) => {
           const have = new Set(loaded.filter((x) => Array.isArray(x.list) && x.list.length).map((x) => x.set.kind));

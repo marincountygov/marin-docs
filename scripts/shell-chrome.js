@@ -8,13 +8,13 @@
 "use strict";
 
 const ICON = '<svg viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>';
-const ABOUT = "Marin Docs holds County of Marin operational information, including the Personnel Management Regulations and the Engage Marin Playbook.";
+const ABOUT = "Marin Docs holds the County’s operational information, including the Personnel Management Regulations and the Engage Marin Playbook.";
 
 const rootOf = (depth) => (depth ? "../".repeat(depth) : "./");
 const depthOf = (file) => file.split("/").length - 1;
 
 // title-heading="false": the page has its own title, which is its one h1, so the app name is plain text that still links home.
-const header = () => `<marin-app-header app-name="Marin Docs" app-description="County of Marin operational information." title-heading="false"><template data-icon>${ICON}</template></marin-app-header>`;
+const header = () => `<marin-app-header app-name="Marin Docs" app-description="Marin County operational information" title-heading="false"><template data-icon>${ICON}</template></marin-app-header>`;
 const info = (root) => `<marin-app-info app-name="Marin Docs" repo="marin-docs" security-src="${root}security.json" security-contact-url="${root}.well-known/security.txt"><template data-about><p>${ABOUT}</p></template></marin-app-info>`;
 const footer = () => '<marin-app-footer app-name="Marin Docs"></marin-app-footer>';
 
