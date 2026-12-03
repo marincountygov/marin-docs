@@ -13,8 +13,10 @@
   if (!box || !input || !statusEl || !resultsEl || !grid) return;
   box.hidden = false;
 
-  const KINDS = ["Guide", "PMR", "Organization", "Program", "Place", "Service", "Person"];
-  const PLURAL = { Guide: "Engage Marin Playbook", PMR: "Personnel Management Regulations", Organization: "Organizations", Program: "Programs", Place: "Places", Service: "Services", Person: "People" };
+  // This app's own kinds come first; the County's kinds, their order and their headings come from marin-data's list ("kinds").
+  const OWN = [["Guide", "Engage Marin Playbook"], ["PMR", "Personnel Management Regulations"]];
+  let KINDS = OWN.map(([k]) => k);
+  let PLURAL = Object.fromEntries(OWN);
   const SHOWN = 60; // the most results listed; the count says how many there are
   const plain = (text) => String(text || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
   const words = (text) => window.marinSearchWords(text);
@@ -37,6 +39,9 @@
   const load = () => {
     if (!loading) {
       loading = Promise.all([read("search-index.json"), read("data/search-index.json")]).then(([docs, data]) => {
+        const county = (data && data.kinds) || [];
+        KINDS = [...OWN.map(([k]) => k), ...county.map((x) => x.k)];
+        PLURAL = { ...Object.fromEntries(OWN), ...Object.fromEntries(county.map((x) => [x.k, x.plural])) };
         const sets = (docs && docs.sets) || [];
         return Promise.all(sets.map((set) => read(set.src).then((list) => ({ set, list })))).then((loaded) => {
           const have = new Set(loaded.filter((x) => Array.isArray(x.list) && x.list.length).map((x) => x.set.kind));

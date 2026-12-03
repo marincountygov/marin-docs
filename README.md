@@ -4,7 +4,7 @@ Marin Docs is the County of Marin operational information hub. It uses the Marin
 
 ## Structure
 
-- `index.html`: documentation landing page
+- `index.html`: documentation landing page. Its cards come from `home.json`; after changing it run `python3 vendor/marinos/build-home.py .`, never edit the cards in the page
 - `sop/`: SOP collection, HTML documents, JSON-LD, and source files
 - `engage-marin/` and `public-engagement-plan/` (the guide folders; `guides/` holds only forwarding pages for the old addresses): longer, multi-section reference documents — see "Guides" below
 - `search/`, `organization/`, `service-areas/`, `programs/` and `places/`: forwarding pages only. These moved to [Marin Software](https://github.com/marincountygov/marin-software), [Marin Jobs](https://github.com/marincountygov/marin-jobs) and [Marin Pulse](https://github.com/marincountygov/marin-pulse); the old addresses forward to them
@@ -20,7 +20,7 @@ Like `sop/`, there is no generator: each guide page (`<guide-slug>/*.html`) is a
 
 Source PDFs are not stored in this repo. Each one is recorded in `marin-data/sources.json`. If a PDF has a public County URL, link that URL from every page's `.doc-actions` ("Download PDF"). If it is marked internal, do not store it here or link to it.
 
-Add a new guide by: adding its pages under a new `<guide-slug>/` folder, adding a card to the home page (`index.html`), and adding an entry to `guides.json` (a lightweight `schema.org ItemList`, structured exactly like `sop/sops.json` — not read by any page's JS, just a structured-data companion).
+Add a new guide by: adding its pages under a new `<guide-slug>/` folder, adding a card to `home.json` (then `python3 vendor/marinos/build-home.py .`), and adding an entry to `guides.json` (a lightweight `schema.org ItemList`, structured exactly like `sop/sops.json` — not read by any page's JS, just a structured-data companion).
 
 ### Structured guides
 
@@ -30,7 +30,7 @@ A guide built from data instead of hand-written HTML (`engage-marin/` is the fir
 1. Create `<slug>/source/<name>.md` and `<slug>/data/guide.json`. The config is checked against [`schema/guide.schema.json`](schema/guide.schema.json), which documents every setting; the build stops with a plain message when it does not match.
 2. Markdown rules: an H2 is a page, an H3 is a section of that page (and an entry in "On this page"); paragraphs, bullet and numbered lists, tables, `- [ ]` checklists, bold, italics and links keep their shape. A first H1 and `---` lines are ignored. The first paragraph of a page is its description.
 3. The config needs `slug`, `name`, `description`, `audience`, `publisher`, `baseUrl`, `source` and `groups` (the left menu: every page, in reading order). Everything else is optional: `indexPage` and `titles` (which H2 is the home page, and renaming pages), `split` (an H3 becomes its own page), `home` (sections of linked pages on the home page; without it the home page lists the groups), `lifecycle` (an ordered process: the guide's home page is one page in the shell's steps layout, the pages that name a step (`pages.<slug>.stage`) become boxes inside it, the other pages stay in the document layout under a Reference list, and the old step and page addresses forward to the step or box. The Engage Marin Playbook uses it), `pages` (a page's lifecycle step, limits, links), `specs` and `specsPage` (content limits, each tied to the sentence that states it), `terms` (key terms for the data), `links` and `linkPages` (pages of named links, such as Links and Learn), and `labels`.
-4. Add the guide's card to `index.html` and its entry to `guides.json` by hand.
+4. Add the guide's card to `home.json` (then run `python3 vendor/marinos/build-home.py .`) and its entry to `guides.json` by hand.
 
 Each page's Link, Copy and Download buttons carry only what to do (`data-action="share"`, `data-copy-format`, `data-download-format`); `doc-actions.js` builds the page's text, HTML and Markdown and passes them to the shell's `marinCopyRich`, `marinCopyText` and `marinDownload`. Copy and Download list Text, HTML, Markdown; Download adds the page's JSON and the whole guide's JSON.
 
