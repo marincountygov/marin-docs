@@ -34,6 +34,7 @@ fi
 python3 "$ROOT_DIR/vendor/marinos/audit-h1.py" "$ROOT_DIR" --fail
 python3 "$ROOT_DIR/vendor/marinos/audit-footer.py" "$ROOT_DIR" --fail
 python3 "$ROOT_DIR/vendor/marinos/audit-header.py" "$ROOT_DIR" --fail
+python3 "$ROOT_DIR/vendor/marinos/audit-links.py" "$ROOT_DIR" --fail
 # The Engage Marin Playbook uses the steps layout; its steps come from the shell.
 python3 "$ROOT_DIR/vendor/marinos/audit-steps.py" "$ROOT_DIR" --fail
 # Card styles come from Marin UI (1.42.0); this lists copies and redrawn card surfaces and must list nothing.

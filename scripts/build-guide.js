@@ -82,7 +82,7 @@ const FAVICON =
 
 function inline(text) {
   return esc(text)
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noreferrer">$1</a>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/\*(.+?)\*/g, "<em>$1</em>");
 }
@@ -321,7 +321,7 @@ function renderLinksSection(p) {
     id: "links",
     label: LABELS.links,
     html: `<section class="section" id="links"><h2>${esc(LABELS.links)}</h2><ul>${links
-      .map((l) => `<li><a href="${l.url}" target="_blank" rel="noreferrer">${esc(l.label)}</a></li>`)
+      .map((l) => `<li><a href="${l.url}">${esc(l.label)}</a></li>`)
       .join("")}</ul></section>`
   };
 }
@@ -371,7 +371,7 @@ function buildPage(p, options = {}) {
   } else if (p.generated === "links") {
     description = p.linkPage.description;
     parts.push(`<ul class="guide-quick-links">${p.linkPage.links.map((key) => config.links[key])
-      .map((l) => `<li><a href="${l.url}" target="_blank" rel="noreferrer"><span class="guide-quick-links__question">${esc(l.label)}</span><span class="guide-quick-links__text">${esc(l.description)}</span><span class="guide-quick-links__text">${esc(new URL(l.url).host + new URL(l.url).pathname.replace(/\/$/, ""))}</span><span class="visually-hidden"> (opens in a new tab)</span></a></li>`)
+      .map((l) => `<li><a href="${l.url}"><span class="guide-quick-links__question">${esc(l.label)}</span><span class="guide-quick-links__text">${esc(l.description)}</span><span class="guide-quick-links__text">${esc(new URL(l.url).host + new URL(l.url).pathname.replace(/\/$/, ""))}</span></a></li>`)
       .join("")}</ul>`);
   } else {
     const first = intro[0];
