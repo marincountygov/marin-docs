@@ -403,7 +403,7 @@ class PageTests(unittest.TestCase):
         for node in [n for n in graph if n.get("codificationLevel") == "chapter"]:
             number = node["legislationIdentifier"].replace("PMR", "").strip()
             html = (ROOT / "pmrs" / f"pmr-{number}.html").read_text(encoding="utf-8")
-            self.assertIn('data-copy-format="citation">Citation</button>', html, f"PMR {number}: Citation")
+            self.assertIn('<marin-actions context="page" for="article" file-name="pmr-', html, f"PMR {number}: the page group")
             self.assertIn('data-citation-base="County of Marin, Personnel Management Regulations" data-citation-prefix="PMR"', html, f"PMR {number}: the manual")
             effective = next((i["value"] for i in node.get("identifier", []) if i.get("propertyID") == "local:pmr-effective-date-as-written"), None)
             found = re.search(r'data-citation-effective="([^"]*)"', html)
@@ -436,19 +436,19 @@ class PageTests(unittest.TestCase):
         self.assertIn('<h2 id="reference">Reference</h2><ul><li><a href="./glossary.html">Glossary</a></li></ul>', (ROOT / "pmrs" / "index.html").read_text(encoding="utf-8"))
 
     def test_every_numbered_section_ends_with_its_own_copy_menu(self):
-        """Each numbered section of each regulation ends with the standard actions for that section (a section link and a Copy menu with Text, HTML, Markdown and Citation); none in Source; no separate copy buttons."""
+        """Each numbered section of each regulation ends with the shell's action buttons for that section (Copy with Citation, and Share); none in Source; no separate copy buttons."""
         for page in sorted((ROOT / "pmrs").glob("pmr-*.html")):
             html = page.read_text(encoding="utf-8")
             sections = re.findall(r'<section id="section-([0-9]+-[0-9]+)"><h2 id="\1">', html)
             self.assertTrue(sections, page.name)
             for section_id in sections:
-                self.assertEqual(html.count(f'<div class="doc-actions" data-formats-for="#section-{section_id}" data-file-name="pmr-{section_id}" data-section-id="{section_id}">'), 1, f"{page.name}: {section_id} has its actions")
-                self.assertEqual(html.count(f'aria-controls="copy-panel-{section_id}"'), 1, f"{page.name}: {section_id}: one Copy menu")
-                panel = re.search(rf'<div id="copy-panel-{section_id}" class="menu-panel" hidden>(.*?)</div>', html).group(1)
-                self.assertEqual(re.findall(r'data-copy-format="([a-z]+)"', panel), ["text", "html", "markdown", "citation"], f"{page.name}: {section_id}: the standard formats and Citation")
+                group = re.search(rf'<marin-actions context="section" for="#section-{section_id}" item="([^"]+)" url="#{section_id}" file-name="pmr-{section_id}" data-section-id="{section_id}"></marin-actions></section>', html)
+                self.assertIsNotNone(group, f"{page.name}: {section_id} ends with its actions")
+                self.assertEqual(group.group(1), section_id.replace("-", "."), f"{page.name}: {section_id}: named for its number")
             self.assertEqual(html.count("data-section-id="), len(sections), f"{page.name}: one set of actions for each numbered section")
             source = re.search(r'<section><h2 id="source">.*?</section>', html, re.S).group(0)
-            self.assertNotIn("doc-actions", source, f"{page.name}: none in Source")
+            self.assertNotIn("marin-actions", source, f"{page.name}: none in Source")
+            self.assertNotIn('class="doc-actions"', html, f"{page.name}: none of the older buttons")
             self.assertNotIn("section-actions", html, f"{page.name}: no separate copy buttons")
 
     def test_html_text_helpers_do_not_leave_a_tag_behind_or_decode_twice(self):

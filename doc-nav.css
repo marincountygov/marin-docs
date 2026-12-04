@@ -225,7 +225,6 @@
   .doc-nav__search,
   .set-search,
   .doc-pager,
-  .doc-actions,
   .heading-anchor,
   .docs-toc,
   .toc,
@@ -306,7 +305,7 @@
   white-space: nowrap;
 }
 
-/* The actions at the end of a section (scripts/build-pmrs.js): the same component as the page's own, scoped to the section. */
-.doc-actions[data-section-id] {
+/* The actions at the end of a section (scripts/build-pmrs.js): the shell's <marin-actions context="section">. */
+marin-actions[context="section"] {
   margin: 0.75rem 0 0;
 }

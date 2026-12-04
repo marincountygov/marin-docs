@@ -38,15 +38,28 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+PAGE = 'main marin-actions[context="page"]'
+
+
+def choose(page, group, action, item):
+    """Open an action button's menu in `group` and choose `item` (a selector inside the menu)."""
+    page.click(f"{group} [data-marin-action={action}]")
+    page.click(f"{group} [data-marin-action={action}] + .menu-panel {item}")
+
+
+def said(page, group, words):
+    page.wait_for_function(f"() => document.querySelector('{group} .action-status')?.textContent === {words!r}")
+
+
 def common(page, name, url):
     unnamed = page.evaluate("""() => [...document.querySelectorAll('button, [role=button], a.action-button')]
         .filter((b) => !(b.getAttribute('aria-label') || b.textContent || '').trim()).map((b) => b.outerHTML.slice(0, 90))""")
     require(not unnamed, f"{name}: every button has a name: {unnamed}")
     tips = page.evaluate("""() => [...document.querySelectorAll('.action-button')].filter((b) => !(b.textContent || '').trim() && !b.title).length""")
     require(tips == 0, f"{name}: icon-only buttons have a tooltip")
-    require(page.locator("[data-action=share]").count() == 1, f"{name}: one Share button")
-    page.click("[data-action=share]")
-    page.wait_for_function("() => document.querySelector('.doc-action-status').textContent.trim() !== ''")
+    require(page.locator(PAGE).count() == 1 and page.locator(f"{PAGE} [data-marin-action=share]").count() == 1, f"{name}: one page group, with Share")
+    choose(page, PAGE, "share", "button[data-share=link]")
+    said(page, PAGE, "Link copied.")
     require(page.evaluate("navigator.clipboard.readText()").split("#")[0].rstrip("/") == url.rstrip("/"), f"{name}: Share copies the page link")
     require(not page.evaluate(OVERFLOW), f"{name}: nothing visible runs off the edge at 1200 px: {page.evaluate(OVERFLOW)}")
     page.set_viewport_size({"width": 390, "height": 800})
@@ -85,26 +98,21 @@ def check_sop(browser, base):
     require(first.get_attribute("aria-expanded") == "false", "SOP: and closes again")
     page.click("#view-tab-text")
 
-    # Download menu: HTML and JSON.
-    toggle = page.locator(".menu-toggle.action-button")
+    # Download menu: Text, HTML, Markdown and the document's JSON.
+    toggle = page.locator(f"{PAGE} [data-marin-action=download]")
     require(toggle.get_attribute("aria-expanded") == "false", "SOP: the menu starts closed")
     toggle.click()
-    require(toggle.get_attribute("aria-expanded") == "true" and page.locator(".menu-panel:visible a, .menu-panel:visible button").count() == 3, "SOP: the menu opens with two files and Print or save as PDF")
+    items = page.locator(f"{PAGE} [data-marin-action=download] + .menu-panel button").all_text_contents()
+    require(toggle.get_attribute("aria-expanded") == "true" and items == ["Text", "HTML", "Markdown", "JSON"], f"SOP: the menu opens with the files: {items}")
     page.keyboard.press("Escape")
     require(toggle.get_attribute("aria-expanded") == "false", "SOP: Escape closes the menu")
     toggle.click()
     with page.expect_download() as info:
-        page.click("[data-action=download-json]")
+        page.click(f"{PAGE} [data-marin-action=download] + .menu-panel button[data-format=json]")
     data = json.loads(Path(info.value.path()).read_text(encoding="utf-8"))
     require(data.get("@type") or data.get("@graph"), "SOP: the JSON download is the document's JSON-LD")
-    require(info.value.suggested_filename.endswith(".json"), "SOP: the JSON file has a .json name")
-    html_link = page.locator(".menu-panel a[href$='.html']")
-    if toggle.get_attribute("aria-expanded") != "true":
-        toggle.click()
-    with page.expect_download() as info:
-        html_link.click()
-    require(info.value.suggested_filename.endswith(".html"), "SOP: the HTML file has a .html name")
-    page.keyboard.press("Escape")
+    require(info.value.suggested_filename == SOP.split("/")[-1].replace(".html", ".json"), f"SOP: the JSON file is named for the page: {info.value.suggested_filename}")
+    said(page, PAGE, "JSON file downloaded.")
     common(page, "SOP", url)
     require(not problems, f"SOP: console or page errors: {problems}")
     context.close()
@@ -118,7 +126,7 @@ def check_guide(browser, base):
     page.on("console", lambda m: problems.append(m.text) if m.type == "error" and "404" not in m.text else None)
     url = base + GUIDE
     page.goto(url)
-    page.wait_for_selector("[data-action=share]")
+    page.wait_for_selector(f"{PAGE} [data-marin-action=share]")
     require(page.locator("a.action-button[href$='.pdf']").count() == 0, "Guide: no PDF link (the source PDF is internal)")
     common(page, "Guide", url)
     # The page's own title is its one h1; the app name is plain text that still links home.
@@ -130,40 +138,35 @@ def check_guide(browser, base):
 
 
 def check_engage_marin(browser, base):
-    """The Engage Marin pages: a Link button, a Copy menu and a Download menu, all through the shell's helpers."""
+    """The Engage Marin pages: the shell's page group (Copy, Download, Share, Bookmark, Print) with the guide's JSON in Download."""
     context = browser.new_context(viewport={"width": 1200, "height": 900}, permissions=["clipboard-read", "clipboard-write"], accept_downloads=True)
     page = context.new_page()
     problems = []
     page.on("pageerror", lambda e: problems.append(str(e)))
     url = base + "engage-marin/moderation.html"
     page.goto(url)
-    page.wait_for_selector("[data-action=share]")
-    require(page.get_attribute("[data-action=share]", "data-icon") == "link" and page.get_attribute("[data-action=share]", "aria-label") == "Copy link", "Engage Marin: the link button is Copy link with the link icon")
+    page.wait_for_selector(f"{PAGE} [data-marin-action=share]")
     require("structured-data.json" not in page.inner_text("article.content"), "Engage Marin: no Data section on the page")
-    require(page.locator(".doc-actions").evaluate("el => el.previousElementSibling.className") == "doc-updated", "Engage Marin: the actions sit below the date")
-    # Icon-only buttons in a standard order (Copy link, Copy, Download), each named and described for assistive technology.
-    order = page.evaluate("""() => [...document.querySelectorAll('.doc-actions > .action-group > button, .doc-actions > .menu > button')].map((b) => [b.getAttribute('aria-label'), b.textContent.trim(), b.hasAttribute('title'), b.getAttribute('aria-expanded')])""")
-    require([o[0] for o in order] == ["Copy link", "Copy, choose a format", "Download, choose a format"], f"Engage Marin: action order: {order}")
-    require(all(o[1] == "" and o[2] for o in order), f"Engage Marin: the action buttons are icon-only with a title: {order}")
-    require([o[3] for o in order] == [None, "false", "false"], f"Engage Marin: the menu buttons report open or closed: {order}")
-    page.click("button[aria-controls=copy-panel]")
-    require(page.get_attribute("button[aria-controls=copy-panel]", "aria-expanded") == "true", "Engage Marin: the open Copy menu says so")
-    require(page.locator("#copy-panel button").all_text_contents() == ["Text", "HTML", "Markdown"], "Engage Marin: Copy lists Text, HTML, Markdown")
-    page.click("[data-copy-format=text]")
-    page.wait_for_function("() => document.querySelector('.doc-action-status').textContent.includes('Copied rich text')")
+    require(page.locator(PAGE).evaluate("el => el.previousElementSibling.className") == "doc-updated", "Engage Marin: the actions sit below the date")
+    order = page.eval_on_selector_all(f"{PAGE} .action-group > *", "els => els.map(e => (e.querySelector('[data-marin-action]') || e).dataset.marinAction)")
+    require(order == ["copy", "download", "share", "bookmark", "print"], f"Engage Marin: action order: {order}")
+    choose(page, PAGE, "copy", "button[data-format=text]")
+    said(page, PAGE, "Copied as text.")
     html = page.evaluate("async () => { const [item] = await navigator.clipboard.read(); return await (await item.getType('text/html')).text(); }")
-    require(html.startswith("<h1>Moderation</h1>") and "style=" not in html and "class=" not in html and "<strong" not in html, f"Engage Marin: rich copy is clean HTML: {html[:120]}")
-    page.click("button[aria-controls=copy-panel]")
-    page.click("[data-copy-format=markdown]")
-    page.wait_for_function("() => document.querySelector('.doc-action-status').textContent.includes('Copied Markdown')")
+    require(html.startswith("<h1>Moderation</h1>") and "style=" not in html and "class=" not in html and "<strong" not in html and "Bookmark" not in html, f"Engage Marin: rich copy is clean HTML: {html[:120]}")
+    choose(page, PAGE, "copy", "button[data-format=markdown]")
+    said(page, PAGE, "Copied as Markdown.")
     require(page.evaluate("navigator.clipboard.readText()").startswith("# Moderation\n\nEngage Marin uses automated tools"), "Engage Marin: Markdown copy")
-    page.click("button[aria-controls=download-panel]")
-    require(page.locator("#download-panel button").all_text_contents() == ["Text", "HTML", "Markdown", "JSON (this page)", "JSON (whole guide)", "Print or save as PDF"], "Engage Marin: Download options")
+    page.click(f"{PAGE} [data-marin-action=download]")
+    items = page.locator(f"{PAGE} [data-marin-action=download] + .menu-panel button").all_text_contents()
+    require(items == ["Text", "HTML", "Markdown", "JSON (this page)", "JSON (whole guide)"], f"Engage Marin: Download options: {items}")
+    page.keyboard.press("Escape")
     for fmt, name in (("text", "moderation.txt"), ("html", "moderation.html"), ("markdown", "moderation.md"), ("json", "moderation.json"), ("guide-json", "engage-marin-structured-data.json")):
-        page.click("button[aria-controls=download-panel]") if page.is_hidden("#download-panel") else None
+        page.click(f"{PAGE} [data-marin-action=download]")
         with page.expect_download() as info:
-            page.click(f"[data-download-format={fmt}]")
+            page.click(f"{PAGE} [data-marin-action=download] + .menu-panel button[data-format={fmt}]")
         require(info.value.suggested_filename == name, f"Engage Marin: {fmt} downloads as {name}: {info.value.suggested_filename}")
+    said(page, PAGE, "JSON file downloaded.")
     require(not problems, f"Engage Marin: console or page errors: {problems}")
     context.close()
 
@@ -238,7 +241,7 @@ def check_reference_pages(browser, base):
 
 def check_print(browser, base):
     """Printing a guide page, a regulation or an SOP prints the document: no navigation, search, actions or pager; the text fills the page;
-    a link to another site shows its address; and Print or save as PDF is in the Download menu."""
+    a link to another site shows its address; and Print is its own button in the page group."""
     pages = {"a regulation": "pmrs/pmr-24.html", "a guide page": "engage-marin/moderation.html", "an SOP": "sop/airfield-inspection-and-hazard-identification.html"}
     for kind, path in pages.items():
         context = browser.new_context(viewport={"width": 1000, "height": 800})
@@ -247,11 +250,11 @@ def check_print(browser, base):
             page.goto(base + path)
             page.wait_for_selector("marin-app-header .app-header")
             page.evaluate("() => { window.__prints = 0; window.print = () => { window.__prints += 1; }; }")
-            page.click(".doc-actions [aria-controls=download-panel], .doc-actions [aria-controls=download-menu-panel]")
-            page.click("button:has-text('Print or save as PDF')")
-            require(page.evaluate("window.__prints") == 1, f"{kind}: Print or save as PDF opens the print dialog")
+            require(page.locator(f"{PAGE} [data-marin-action=download] + .menu-panel button", has_text="Print").count() == 0, f"{kind}: Print is not in the Download menu")
+            page.click(f"{PAGE} [data-marin-action=print]")
+            require(page.evaluate("window.__prints") == 1, f"{kind}: Print opens the print dialog")
             page.emulate_media(media="print")
-            for selector in (".doc-nav", ".doc-actions", ".toc", ".app-header", ".app-footer"):
+            for selector in (".doc-nav", "marin-actions", ".toc", ".app-header", ".app-footer"):
                 require(page.locator(selector).count() == 0 or not page.locator(selector).first.is_visible(), f"{kind}: {selector} is left off the print")
             if page.locator(".doc-pager").count():
                 require(not page.locator(".doc-pager").first.is_visible(), f"{kind}: the pager is left off the print")
@@ -275,17 +278,16 @@ def check_citation(browser, base):
     without = next(n for n in chapters if not has(n))["legislationIdentifier"].replace("PMR", "").strip()
     today = datetime.date.today().isoformat()
     context = browser.new_context(viewport={"width": 1000, "height": 800})
+    context.grant_permissions(["clipboard-read", "clipboard-write"], origin=base.rstrip("/"))
     try:
         page = context.new_page()
 
         def cite(path):
             page.goto(base + path)
-            page.wait_for_selector("marin-app-header .app-header")
-            page.evaluate("() => { window.__copied = null; window.marinCopyText = (t) => { window.__copied = t; return Promise.resolve(true); }; }")
-            page.click(".doc-actions [aria-controls=copy-panel]")
-            page.click("button[data-copy-format=citation]")
-            page.wait_for_function("() => window.__copied !== null")
-            return page.evaluate("window.__copied"), page.locator(".doc-actions:not([data-section-id]) .doc-action-status").inner_text()
+            page.wait_for_selector(f"{PAGE} [data-marin-action=copy]")
+            choose(page, PAGE, "copy", "button[data-format=citation]")
+            said(page, PAGE, "Citation copied.")
+            return page.evaluate("navigator.clipboard.readText()"), page.locator(f"{PAGE} .action-status:not(.action-status--alert)").inner_text()
 
         text, status = cite("pmrs/pmr-24.html#24-3")
         require(text == f"County of Marin, Personnel Management Regulations, PMR 24.3 Formal Grievance (effective 2005-01). {base}pmrs/pmr-24.html#24-3 (accessed {today}).", f"A section: {text!r}")
@@ -313,8 +315,8 @@ def check_glossary(browser, base):
         page.wait_for_url("**/pmrs/glossary.html")
         require(page.locator("h1").inner_text() == "Glossary" and page.locator(".doc-nav a[aria-current=page]").inner_text() == "Glossary", "The glossary opens from the navigation and is marked there")
         require(page.locator("dl.doc-glossary dt").count() >= 20, "The terms are listed")
-        page.click(".doc-actions [aria-controls=copy-panel]")
-        require(page.locator("#copy-panel button").all_text_contents() == ["Text", "HTML", "Markdown"], "The glossary has no citation")
+        page.click(f"{PAGE} [data-marin-action=copy]")
+        require(page.locator(f"{PAGE} [data-marin-action=copy] + .menu-panel button").all_text_contents() == ["Text", "HTML", "Markdown"], "The glossary has no citation")
         page.keyboard.press("Escape")
         page.fill(".doc-nav__search input", "anniversary")
         page.wait_for_selector(".doc-nav__results a")
@@ -328,7 +330,7 @@ def check_glossary(browser, base):
 
 
 def check_section_copy(browser, base):
-    """At the end of each numbered section: the standard actions scoped to that section, Copy link and a Copy menu (Text, HTML, Markdown, Citation), with
+    """At the end of each numbered section: the shell's action buttons scoped to that section, Copy (Text, HTML, Markdown, Citation) and Share, with
     their own status line. No separate copy buttons; the page's own copy leaves the section's actions out; printing leaves them off."""
     import datetime
     today = datetime.date.today().isoformat()
@@ -337,35 +339,36 @@ def check_section_copy(browser, base):
     try:
         page = context.new_page()
         page.goto(base + "pmrs/pmr-24.html")
-        page.wait_for_selector("marin-app-header .app-header")
+        page.wait_for_selector(f"{PAGE} [data-marin-action=copy]")
         numbered = page.locator("article section > h2[id]").evaluate_all("els => els.filter((e) => /^[0-9]+-[0-9]+$/.test(e.id)).length")
-        require(numbered >= 4 and page.locator(".doc-actions[data-section-id]").count() == numbered, f"One set of actions for each numbered section: {numbered}")
-        require(page.locator("section:has(h2#source) .doc-actions").count() == 0, "The Source section has none")
+        require(numbered >= 4 and page.locator("marin-actions[context=section]").count() == numbered, f"One set of actions for each numbered section: {numbered}")
+        require(page.locator("section:has(h2#source) marin-actions").count() == 0, "The Source section has none")
         require(page.locator("button", has_text="Copy citation").count() == 0 and page.locator("button", has_text="Copy text").count() == 0, "No separate copy buttons: every copy function is in a Copy menu")
-        section = page.locator("section#section-24-3")
-        section.get_by_role("button", name="Copy 24.3, choose a format").click()
-        require(section.locator(".menu-panel button").all_text_contents() == ["Text", "HTML", "Markdown", "Citation"], "The section's Copy menu has the standard formats and Citation")
+        group = "#section-24-3 marin-actions"
+        order = page.eval_on_selector_all(f"{group} .action-group > *", "els => els.map(e => (e.querySelector('[data-marin-action]') || e).dataset.marinAction)")
+        require(order == ["copy", "share"], f"A section has Copy and Share: {order}")
+        require(page.get_attribute(f"{group} [data-marin-action=copy]", "aria-label") == "Copy 24.3, choose a format", "The section's buttons are named for it")
+        page.click(f"{group} [data-marin-action=copy]")
+        require(page.locator(f"{group} [data-marin-action=copy] + .menu-panel button").all_text_contents() == ["Text", "HTML", "Markdown", "Citation"], "The section's Copy menu has the standard formats and Citation")
+        page.keyboard.press("Escape")
         # Citation: the address names no section, the menu cites its own
-        page.evaluate("() => { window.__c = null; window.marinCopyText = (t) => { window.__c = t; return Promise.resolve(true); }; }")
-        section.locator("button[data-copy-format=citation]").click()
-        page.wait_for_function("() => window.__c !== null")
-        cited = page.evaluate("window.__c")
+        choose(page, group, "copy", "button[data-format=citation]")
+        said(page, group, "Citation of 24.3 copied.")
+        cited = page.evaluate("navigator.clipboard.readText()")
         require(cited == f"County of Marin, Personnel Management Regulations, PMR 24.3 Formal Grievance (effective 2005-01). {base}pmrs/pmr-24.html#24-3 (accessed {today}).", f"The citation of a section: {cited!r}")
-        require(section.locator(".doc-action-status").inner_text() == "Citation copied.", "The section says it copied, beside its own menu")
         # Markdown and Text are the shell's: that section alone
-        section.get_by_role("button", name="Copy 24.3, choose a format").click()
-        section.locator("button[data-copy-format=markdown]").click()
-        page.wait_for_function("() => document.querySelector('#section-24-3 .doc-action-status').textContent === 'Copied Markdown.'")
+        choose(page, group, "copy", "button[data-format=markdown]")
+        said(page, group, "Copied 24.3 as Markdown.")
         markdown = page.evaluate("navigator.clipboard.readText()")
         require(markdown.startswith("## 24.3 Formal Grievance") and "Grievance Form" in markdown, f"The Markdown of the section: {markdown[:80]!r}")
         require("24.4 " not in markdown and "Citation" not in markdown and "Copy" not in markdown, "Only that section, and not its actions")
         # the link to the section
-        section.get_by_role("button", name="Copy link to 24.3").click()
-        page.wait_for_function("() => window.__c !== null && window.__c.endsWith('#24-3') && !window.__c.includes('accessed')")
-        require(section.locator(".doc-action-status").inner_text() == "Link copied.", "The section link says it copied")
+        choose(page, group, "share", "button[data-share=link]")
+        said(page, group, "Link to 24.3 copied.")
+        require(page.evaluate("navigator.clipboard.readText()") == f"{base}pmrs/pmr-24.html#24-3", "Share copies the link to the section")
         require("Citation" not in page.evaluate("marinContentFormats(document.querySelector('article')).text"), "The page's own copy leaves the sections' actions out")
         page.emulate_media(media="print")
-        require(not page.locator(".doc-actions[data-section-id]").first.is_visible(), "The actions are left off the print")
+        require(not page.locator("marin-actions[context=section]").first.is_visible(), "The actions are left off the print")
     finally:
         context.close()
 
