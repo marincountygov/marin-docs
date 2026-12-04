@@ -65,22 +65,16 @@ const paragraphs = (text) => {
   return out.join("");
 };
 
-// Copy link, Copy and Download, icon-only and in that order, above the title: the same buttons as a guide page.
-// The shell reads the article (data-formats-for) and does Text, HTML and Markdown; doc-actions.js adds the two JSON downloads.
-const CARET = '<svg class="menu-toggle__caret" aria-hidden="true" viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg>';
-const menuItems = (attribute, items) => items.map(([value, label]) => `<button type="button" data-button-kind="menu-item" ${attribute}="${value}">${label}</button>`).join("");
-// The citation is built when someone copies it (guide-actions.js), from these: the name of the manual, what a section is called (PMR 24.3), and the
-// effective date when the data has one. Nothing else is added to it but the address and the day it was copied.
+// The page's action buttons, below the title: the shell's <marin-actions> (Copy, Download, Share, Bookmark, Print). The shell reads the article and does
+// Text, HTML and Markdown; doc-actions.js adds the JSON of the regulation and of all of them, and the Citation, from these attributes.
+// The citation is built when someone copies it, from the name of the manual, what a section is called (PMR 24.3), and the effective date when the
+// data has one. Nothing else is added to it but the address and the day it was copied.
 // A regulation has Citation and the JSON of the regulation and of all of them; the glossary has neither a citation nor an "all" file (see options).
 const docActions = (fileName, effective, options = {}) => {
   const { citation = true, jsonSrc = "data/regulations.jsonld", jsonThis = "JSON (this regulation)", jsonAll = "JSON (all regulations)" } = options;
   const cite = citation ? ` data-citation-base="County of Marin, Personnel Management Regulations" data-citation-prefix="PMR"${effective ? ` data-citation-effective="${esc(effective)}"` : ""}` : "";
-  const copyItems = [["text", "Text"], ["html", "HTML"], ["markdown", "Markdown"], ...(citation ? [["citation", "Citation"]] : [])];
-  const downloadItems = [["text", "Text"], ["html", "HTML"], ["markdown", "Markdown"], ["json", jsonThis], ...(jsonAll ? [["guide-json", jsonAll]] : []), ["print", "Print or save as PDF"]];
-  return `<div class="doc-actions" data-formats-for="article" data-file-name="${esc(fileName)}" data-guide-name="pmr" data-guide-json="${jsonSrc}"${cite}><div class="action-group" role="group" aria-label="Page actions"><button type="button" class="action-button" data-action="share" data-icon="link" aria-label="Copy link" title="Copy link"></button></div>` +
-    `<div class="menu"><button type="button" class="action-button menu-toggle" data-icon="copy" aria-expanded="false" aria-controls="copy-panel" aria-label="Copy, choose a format" title="Copy">${CARET}</button><div id="copy-panel" class="menu-panel" hidden>${menuItems("data-copy-format", copyItems)}</div></div>` +
-    `<div class="menu"><button type="button" class="action-button menu-toggle" data-icon="download" aria-expanded="false" aria-controls="download-panel" aria-label="Download, choose a format" title="Download">${CARET}</button><div id="download-panel" class="menu-panel" hidden>${menuItems("data-download-format", downloadItems)}</div></div>` +
-    `<span class="doc-action-status" role="status" aria-live="polite"></span></div>`;
+  const all = jsonAll ? ` data-guide-json="${jsonSrc}" data-guide-json-label="${esc(jsonAll)}" data-guide-name="pmr"` : "";
+  return `<marin-actions context="page" for="article" file-name="${esc(fileName)}" data-json-label="${esc(jsonThis)}"${all}${cite}></marin-actions>`;
 };
 const context = JSON.parse(fs.readFileSync(path.join(ROOT, "pmrs/data/regulations.jsonld"), "utf8"))["@context"];
 
@@ -88,16 +82,11 @@ const context = JSON.parse(fs.readFileSync(path.join(ROOT, "pmrs/data/regulation
 const inOrder = groups.flatMap((g) => refs(g).sort((a, b) => a.position - b.position));
 const stepLink = (p) => (p ? { label: `PMR ${number(p)}: ${p.name || ""}`, href: `${slug(p)}.html` } : null);
 
-// At the end of each numbered section: the standard actions, scoped to that section: Copy link (to the section) and the Copy menu (Text, HTML, Markdown
-// and Citation of the section). It is the same component as the page's own, so every copy function is in a Copy menu and none is a separate button.
-// The shell does Text, HTML and Markdown for the element named in data-formats-for and says what happened in the .doc-action-status beside the menu;
-// doc-actions.js does the section link and the citation. The menu's id is unique to the section.
+// At the end of each numbered section: the shell's action buttons scoped to that section: Copy (Text, HTML, Markdown and, from doc-actions.js, Citation)
+// and Share (a link to the section). The shell names them for the section ("Copy 24.3, choose a format") and says what happened in the group's own line.
 const sectionActions = (x) => {
   const number = x.label.split(" ")[0];
-  return `<div class="doc-actions" data-formats-for="#section-${x.id}" data-file-name="pmr-${x.id}" data-section-id="${x.id}">` +
-    `<div class="action-group" role="group" aria-label="Section actions"><button type="button" class="action-button" data-section-link data-icon="link" aria-label="Copy link to ${esc(number)}" title="Copy link to ${esc(number)}"></button></div>` +
-    `<div class="menu"><button type="button" class="action-button menu-toggle" data-icon="copy" aria-expanded="false" aria-controls="copy-panel-${x.id}" aria-label="Copy ${esc(number)}, choose a format" title="Copy ${esc(number)}">${CARET}</button><div id="copy-panel-${x.id}" class="menu-panel" hidden>${menuItems("data-copy-format", [["text", "Text"], ["html", "HTML"], ["markdown", "Markdown"], ["citation", "Citation"]])}</div></div>` +
-    `<span class="doc-action-status" role="status" aria-live="polite"></span></div>`;
+  return `<marin-actions context="section" for="#section-${x.id}" item="${esc(number)}" url="#${x.id}" file-name="pmr-${x.id}" data-section-id="${x.id}"></marin-actions>`;
 };
 
 let count = 0;
@@ -124,7 +113,7 @@ for (const group of groups) {
       search: { src: "search.json", script: "../doc-search.js" },
       groups: groups.map((g) => ({ name: `${g.legislationIdentifier}: ${g.name}`, items: refs(g).sort((a, b) => a.position - b.position).map((p) => ({ label: `PMR ${number(p)}: ${p.name || ""}`, href: `${slug(p)}.html`, current: p === pmr })) })).concat([referenceGroup(false)]),
     });
-    const body = `<div class="doc-layout">${nav}<article>${docActions(slug(pmr), local(pmr, "effective-date"))}<section class="hero pmr-hero"><h1>PMR ${esc(number(pmr))}: ${esc(pmr.name || "")}</h1>` + (pmr.description ? `<p class="lede">${esc(pmr.description)}</p>` : "") + `</section>` +
+    const body = `<div class="doc-layout">${nav}<article><section class="hero pmr-hero"><h1>PMR ${esc(number(pmr))}: ${esc(pmr.name || "")}</h1>` + (pmr.description ? `<p class="lede">${esc(pmr.description)}</p>` : "") + docActions(slug(pmr), local(pmr, "effective-date")) + `</section>` +
       details +
       sections.map((x) => `<section id="section-${x.id}">${heading(x.id, esc(x.label))}${x.text ? paragraphs(x.text) : ""}${sectionActions(x)}</section>`).join("") +
       `<section>${heading("source", "Source")}<p><a href="${esc(source.url)}">${esc(source.name)}</a></p></section>${renderDocPager({ label: "Regulations", prev: stepLink(inOrder[inOrder.indexOf(pmr) - 1]), next: stepLink(inOrder[inOrder.indexOf(pmr) + 1]) })}</article>${toc}</div>` +
@@ -149,7 +138,7 @@ for (const group of groups) {
     search: { src: "search.json", script: "../doc-search.js" },
     groups: groups.map((g) => ({ name: `${g.legislationIdentifier}: ${g.name}`, items: refs(g).sort((a, b) => a.position - b.position).map((p) => ({ label: `PMR ${number(p)}: ${p.name || ""}`, href: `${slug(p)}.html`, current: false })) })).concat([referenceGroup(true)]),
   });
-  const body = `<div class="doc-layout">${nav}<article>${docActions("glossary", null, { citation: false, jsonSrc: "data/definitions.jsonld", jsonThis: "JSON (this glossary)", jsonAll: null })}<section class="hero pmr-hero"><h1>Glossary</h1></section>${byLetter}</article>${toc}</div>` +
+  const body = `<div class="doc-layout">${nav}<article><section class="hero pmr-hero"><h1>Glossary</h1>${docActions("glossary", null, { citation: false, jsonSrc: "data/definitions.jsonld", jsonThis: "JSON (this glossary)", jsonAll: null })}</section>${byLetter}</article>${toc}</div>` +
     `<script type="application/ld+json">${JSON.stringify({ "@context": definitions["@context"], "@graph": definitions["@graph"] }).replace(/</g, "\\u003c")}</script><script src="../doc-actions.js" defer></script>`;
   fs.writeFileSync(path.join(ROOT, "pmrs", "glossary.html"), page("Glossary", "The terms the Personnel Management Regulations define.", body));
 }
@@ -159,7 +148,7 @@ const referenceCard = `<article class="app-card set-card"><h2 id="reference">Ref
 const cards = groups.map((g) => `<article class="app-card set-card"><h2 id="section-${g.position}">${esc(g.legislationIdentifier)}: ${esc(g.name)}</h2><ul>${refs(g).sort((a, b) => a.position - b.position).map((p) => `<li><a href="./${slug(p)}.html">PMR ${esc(number(p))}: ${esc(p.name || "")}</a></li>`).join("")}</ul></article>`).join("") + referenceCard;
 const searchBox = `<search class="doc-nav__search set-search" data-doc-search data-search-src="search.json" data-hide="#set-cards" aria-label="Search Personnel Management Regulations" hidden><div class="search-input-field"><label for="doc-nav-search">Search</label><input type="search" id="doc-nav-search" autocomplete="off"></div><p class="doc-nav__status app-help-text" role="status" aria-live="polite"></p><div class="doc-nav__results"></div></search><script src="../doc-search.js" defer></script>`;
 fs.writeFileSync(path.join(ROOT, "pmrs/index.html"), page("Personnel Management Regulations", "The County of Marin's rules for personnel matters.",
-  `<section class="hero pmr-hero"><h1>Personnel Management Regulations</h1><p class="lede">The County of Marin's rules for personnel matters.</p></section>${searchBox}<div class="docs-grid docs-grid--2" id="set-cards">${cards}</div><section>${heading("source", "Source")}<p><a href="${esc(source.url)}">${esc(source.name)}</a></p></section>`));
+  `<section class="hero pmr-hero"><h1>Personnel Management Regulations</h1><p class="lede">The County of Marin's rules for personnel matters.</p><marin-actions context="page"></marin-actions></section>${searchBox}<div class="docs-grid docs-grid--2" id="set-cards">${cards}</div><section>${heading("source", "Source")}<p><a href="${esc(source.url)}">${esc(source.name)}</a></p></section>`));
 console.log(`wrote pmrs/index.html and ${count} regulation pages`);
 
 // Every page carries the content and referrer policy from security.json; write it onto the pages just built.
