@@ -123,10 +123,11 @@ def audit(root: Path) -> list[tuple[str, int, str]]:
         for match in groups:
             attrs = match.group(1)
             context = attribute(attrs, "context")
-            if context is not None and context not in CONTEXTS:
+            # A value a generator fills in (`${kind}`) is checked where the page is written, not here.
+            if context is not None and "${" not in context and context not in CONTEXTS:
                 add(match.start(), f'<marin-actions> has an unknown context "{context}"')
             for action in (attribute(attrs, "actions") or "").split():
-                if action not in ACTIONS:
+                if action not in ACTIONS and "${" not in action:
                     add(match.start(), f'<marin-actions> has an unknown action "{action}"')
 
         if path.suffix == ".html" and "marinos.js" in text and re.search(r"<main\b", text):
