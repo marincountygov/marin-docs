@@ -188,7 +188,7 @@
 
 @media (max-width: 850px) {
   .doc-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .toc {

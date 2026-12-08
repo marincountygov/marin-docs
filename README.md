@@ -5,6 +5,7 @@ Marin Docs holds the County’s operational information. It uses the MarinOS Doc
 ## Structure
 
 - `index.html`: documentation landing page. Its cards come from `home.json`; after changing it run `python3 vendor/marinos/build-home.py .`, never edit the cards in the page
+- `search.html`: the search results page. The shell's `<marin-search>` draws it, the box on the home page and the searches inside a document set. `search-sources.json` names the lists the first two read: `search-index.json` (this app) and `data/search-index.json` (a copy from marin-data, opened in Marin Pulse)
 - `sop/`: SOP collection, HTML documents, JSON-LD, and source files
 - `engage-marin/` and `public-engagement-plan/` (the guide folders; `guides/` holds only forwarding pages for the old addresses): longer, multi-section reference documents — see "Guides" below
 - `search/`, `organization/`, `service-areas/`, `programs/` and `places/`: forwarding pages only. These moved to [Marin Software](https://github.com/marincountygov/marin-software), [Marin Jobs](https://github.com/marincountygov/marin-jobs) and [Marin Pulse](https://github.com/marincountygov/marin-pulse); the old addresses forward to them

@@ -39,7 +39,7 @@ for (const page of pages) {
   const nav = renderDocNav({
     label: "Standard operating procedures",
     set: { name: "Standard operating procedures", href: "./" },
-    search: { src: "search.json", script: "../doc-search.js" },
+    search: { src: "search.json" },
     groups: [{ items: pages.map((p) => ({ label: p.title, href: p.file, current: p === page })) }],
   });
   const block = `<!--doc-nav-->${nav}<!--/doc-nav-->`;
