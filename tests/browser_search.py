@@ -64,6 +64,7 @@ def run(page, base):
     box.fill("health")
     count = searched(page, "health")
     require(count > 8 and len(hrefs(page)) == 8 and not page.is_visible("#docs-collections"), f"The best 8 of {count} replace the cards")
+    require(all(h.startswith(base) for h in hrefs(page)), f"This app's own results come first: {hrefs(page)}")
     require(page.inner_text(".app-search__more a") == f"All {count} results", "A link to every result")
     box.press("Escape")
     require(box.input_value() == "" and page.is_visible("#docs-collections"), "Escape brings the cards back")
