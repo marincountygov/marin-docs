@@ -5,8 +5,7 @@
 //     label     the accessible name of the navigation ("Guide outline", "Personnel Management Regulations")
 //     set       { name, href } the set's title, linking to its list page (left out when the first group already links to the set's start)
 //     groups    [{ name, items: [{ label, href, current }] }]; a group with no name is a plain list
-//     search    { src, script }: adds a search box under the set title. src is the set's search file (see build-search-index.js),
-//               script is the path to doc-search.js. The box is hidden until the script runs, so the page works without it.
+//     search    { src }: adds the shell's search box under the set title. src is the set's search file (see build-search-index.js).
 //     collapse  true: each group is a <details> and only the group that holds the current document is open (a long set);
 //               false: every group is open, headed by its name
 //
@@ -23,10 +22,8 @@ function renderDocNav({ label, set, groups, collapse = false, search }) {
     return `<details${g.items.some((i) => i.current) ? " open" : ""}><summary>${esc(g.name)}</summary>${list(g)}</details>`;
   }).join("");
   const title = set ? `<p class="doc-nav__set"><a href="${esc(set.href)}">${esc(set.name)}</a></p>` : "";
-  const box = search
-    ? `<search class="doc-nav__search" data-doc-search data-search-src="${esc(search.src)}" aria-label="Search ${esc(set ? set.name : label)}" hidden><div class="search-input-field"><label for="doc-nav-search">Search</label><input type="search" id="doc-nav-search" autocomplete="off"></div><p class="doc-nav__status app-help-text" role="status" aria-live="polite"></p><div class="doc-nav__results"></div></search><script src="${esc(search.script)}" defer></script>`
-    : "";
-  return `<aside class="doc-nav" aria-label="${esc(label)}">${title}${box}${body}</aside>`;
+  const box = search ? `<marin-search mode="nav" src="${esc(search.src)}" for="#doc-nav-groups" label="Search ${esc(set ? set.name : label)}"></marin-search>` : "";
+  return `<aside class="doc-nav" aria-label="${esc(label)}">${title}${box}<div class="doc-nav__groups" id="doc-nav-groups">${body}</div></aside>`;
 }
 
 module.exports = { renderDocNav };

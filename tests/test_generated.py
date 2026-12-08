@@ -67,7 +67,7 @@ def guide_pages(folder, pattern="*.html"):
     return sorted(p for p in (ROOT / folder).glob(pattern) if not forwarding(p))
 
 
-PAGES = sorted(p for p in [ROOT / "index.html", *(p for folder in GUIDE_FOLDERS for p in guide_pages(folder)), *(ROOT / "sop").rglob("*.html")])
+PAGES = sorted(p for p in [ROOT / "index.html", ROOT / "search.html", *(p for folder in GUIDE_FOLDERS for p in guide_pages(folder)), *(ROOT / "sop").rglob("*.html")])
 UPDATED = re.compile(r'<p class="doc-updated">Updated [^<]*</p>')
 
 
@@ -316,6 +316,19 @@ class PageTests(unittest.TestCase):
             for e in json.loads(path.read_text(encoding="utf-8")):
                 self.assertTrue(e["n"] and e["h"], f"{entry['src']}: {e}")
                 self.assertTrue((path.parent / e["h"].split("#")[0]).is_file(), f"{entry['src']}: {e['h']} opens a page")
+
+    def test_every_search_result_opens_a_place_that_exists(self):
+        """Each entry of search-index.json and of every set file it names opens a page, at a heading or term the page has."""
+        doc = json.loads((ROOT / "search-index.json").read_text(encoding="utf-8"))
+        places = {ROOT / e["h"] for e in doc["entries"]}
+        for s in doc["sets"]:
+            places |= {(ROOT / s["src"]).parent / e["h"] for e in json.loads((ROOT / s["src"]).read_text(encoding="utf-8"))}
+        missing = []
+        for place in sorted(places):
+            file, _, anchor = str(place).partition("#")
+            if not Path(file).is_file() or (anchor and f'id="{anchor}"' not in Path(file).read_text(encoding="utf-8")):
+                missing.append(str(place.relative_to(ROOT)))
+        self.assertEqual(missing, [], "Fix scripts/build-search-index.js")
 
     def test_pages_use_the_shell_to_highlight_searched_words(self):
         """The shell marks the words a search kept for the page (marinSearchHighlight); no page carries a script of its own for it."""

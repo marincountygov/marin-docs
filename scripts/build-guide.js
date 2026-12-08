@@ -271,7 +271,7 @@ function specsTable(ids) {
 function renderOutline(active) {
   return renderDocNav({
     label: "Guide outline",
-    search: { src: "search.json", script: "../doc-search.js" },
+    search: { src: "search.json" },
     groups: groups.map((g) => ({ name: g.name, items: g.pages.map((p) => ({ label: p.title, href: fileFor(p.slug), current: p === active })) })),
   });
 }

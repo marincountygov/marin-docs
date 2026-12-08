@@ -110,7 +110,7 @@ for (const group of groups) {
       label: "Personnel Management Regulations",
       set: { name: "Personnel Management Regulations", href: "./" },
       collapse: true,
-      search: { src: "search.json", script: "../doc-search.js" },
+      search: { src: "search.json" },
       groups: groups.map((g) => ({ name: `${g.legislationIdentifier}: ${g.name}`, items: refs(g).sort((a, b) => a.position - b.position).map((p) => ({ label: `PMR ${number(p)}: ${p.name || ""}`, href: `${slug(p)}.html`, current: p === pmr })) })).concat([referenceGroup(false)]),
     });
     const body = `<div class="doc-layout">${nav}<article><section class="hero pmr-hero"><h1>PMR ${esc(number(pmr))}: ${esc(pmr.name || "")}</h1>` + (pmr.description ? `<p class="lede">${esc(pmr.description)}</p>` : "") + docActions(slug(pmr), local(pmr, "effective-date")) + `</section>` +
@@ -135,7 +135,7 @@ for (const group of groups) {
     label: "Personnel Management Regulations",
     set: { name: "Personnel Management Regulations", href: "./" },
     collapse: true,
-    search: { src: "search.json", script: "../doc-search.js" },
+    search: { src: "search.json" },
     groups: groups.map((g) => ({ name: `${g.legislationIdentifier}: ${g.name}`, items: refs(g).sort((a, b) => a.position - b.position).map((p) => ({ label: `PMR ${number(p)}: ${p.name || ""}`, href: `${slug(p)}.html`, current: false })) })).concat([referenceGroup(true)]),
   });
   const body = `<div class="doc-layout">${nav}<article><section class="hero pmr-hero"><h1>Glossary</h1>${docActions("glossary", null, { citation: false, jsonSrc: "data/definitions.jsonld", jsonThis: "JSON (this glossary)", jsonAll: null })}</section>${byLetter}</article>${toc}</div>` +
@@ -146,7 +146,7 @@ for (const group of groups) {
 // The list page: one card for each Section of the manual, listing its regulations as links, and a search box that looks through the whole manual.
 const referenceCard = `<article class="app-card set-card"><h2 id="reference">Reference</h2><ul><li><a href="./glossary.html">Glossary</a></li></ul></article>`;
 const cards = groups.map((g) => `<article class="app-card set-card"><h2 id="section-${g.position}">${esc(g.legislationIdentifier)}: ${esc(g.name)}</h2><ul>${refs(g).sort((a, b) => a.position - b.position).map((p) => `<li><a href="./${slug(p)}.html">PMR ${esc(number(p))}: ${esc(p.name || "")}</a></li>`).join("")}</ul></article>`).join("") + referenceCard;
-const searchBox = `<search class="doc-nav__search set-search" data-doc-search data-search-src="search.json" data-hide="#set-cards" aria-label="Search Personnel Management Regulations" hidden><div class="search-input-field"><label for="doc-nav-search">Search</label><input type="search" id="doc-nav-search" autocomplete="off"></div><p class="doc-nav__status app-help-text" role="status" aria-live="polite"></p><div class="doc-nav__results"></div></search><script src="../doc-search.js" defer></script>`;
+const searchBox = `<marin-search mode="set" src="search.json" for="#set-cards" label="Search Personnel Management Regulations"></marin-search>`;
 fs.writeFileSync(path.join(ROOT, "pmrs/index.html"), page("Personnel Management Regulations", "The County of Marin's rules for personnel matters.",
   `<section class="hero pmr-hero"><h1>Personnel Management Regulations</h1><p class="lede">The County of Marin's rules for personnel matters.</p><marin-actions context="page"></marin-actions></section>${searchBox}<div class="docs-grid docs-grid--2" id="set-cards">${cards}</div><section>${heading("source", "Source")}<p><a href="${esc(source.url)}">${esc(source.name)}</a></p></section>`));
 console.log(`wrote pmrs/index.html and ${count} regulation pages`);
