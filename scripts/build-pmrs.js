@@ -143,12 +143,12 @@ for (const group of groups) {
   fs.writeFileSync(path.join(ROOT, "pmrs", "glossary.html"), page("Glossary", "The terms the Personnel Management Regulations define.", body));
 }
 
-// The list page: one card for each Section of the manual, listing its regulations as links, and a search box that looks through the whole manual.
-const referenceCard = `<article class="app-card set-card"><h2 id="reference">Reference</h2><ul><li><a href="./glossary.html">Glossary</a></li></ul></article>`;
-const cards = groups.map((g) => `<article class="app-card set-card"><h2 id="section-${g.position}">${esc(g.legislationIdentifier)}: ${esc(g.name)}</h2><ul>${refs(g).sort((a, b) => a.position - b.position).map((p) => `<li><a href="./${slug(p)}.html">PMR ${esc(number(p))}: ${esc(p.name || "")}</a></li>`).join("")}</ul></article>`).join("") + referenceCard;
-const searchBox = `<marin-search mode="set" src="search.json" for="#set-cards" label="Search Personnel Management Regulations"></marin-search>`;
+// The list page: one box for each Section of the manual, listing its regulations as links, and a search box that looks through the whole manual.
+const referenceGroupBox = `<section class="app-card set-group"><h2 id="reference">Reference</h2><ul><li><a href="./glossary.html">Glossary</a></li></ul></section>`;
+const groupBoxes = groups.map((g) => `<section class="app-card set-group"><h2 id="section-${g.position}">${esc(g.legislationIdentifier)}: ${esc(g.name)}</h2><ul>${refs(g).sort((a, b) => a.position - b.position).map((p) => `<li><a href="./${slug(p)}.html">PMR ${esc(number(p))}: ${esc(p.name || "")}</a></li>`).join("")}</ul></section>`).join("") + referenceGroupBox;
+const searchBox = `<marin-search mode="set" src="search.json" for="#set-groups" label="Search Personnel Management Regulations"></marin-search>`;
 fs.writeFileSync(path.join(ROOT, "pmrs/index.html"), page("Personnel Management Regulations", "The County of Marin's rules for personnel matters.",
-  `<section class="hero pmr-hero"><h1>Personnel Management Regulations</h1><p class="lede">The County of Marin's rules for personnel matters.</p><marin-actions context="page"></marin-actions></section>${searchBox}<div class="docs-grid docs-grid--2" id="set-cards">${cards}</div><section>${heading("source", "Source")}<p><a href="${esc(source.url)}">${esc(source.name)}</a></p></section>`));
+  `<section class="hero pmr-hero"><h1>Personnel Management Regulations</h1><p class="lede">The County of Marin's rules for personnel matters.</p><marin-actions context="page"></marin-actions></section>${searchBox}<div class="docs-grid docs-grid--2" id="set-groups">${groupBoxes}</div><section>${heading("source", "Source")}<p><a href="${esc(source.url)}">${esc(source.name)}</a></p></section>`));
 console.log(`wrote pmrs/index.html and ${count} regulation pages`);
 
 // Every page carries the content and referrer policy from security.json; write it onto the pages just built.

@@ -201,7 +201,16 @@
   }
 }
 
-/* The list page of a set: a card for each group, listing its documents as links (see plans/DOCS-SET-LANDING-PLAN.md). */
+/* A table in a guide fits a narrow screen: a word too long for its column wraps. */
+@media (max-width: 48rem) {
+  .step-box th,
+  .step-box td {
+    hyphens: auto;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The list page of a set: a box for each group, listing its documents as links (see plans/DOCS-SET-LANDING-PLAN.md). */
 .docs-grid--2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -210,13 +219,13 @@
   margin-top: 2rem;
 }
 
-.set-card h2 {
+.set-group h2 {
   margin: 0 0 0.75rem;
   font-size: 1.25rem;
   font-weight: 700;
 }
 
-.set-card ul {
+.set-group ul {
   margin: 0;
   padding-left: 1.25rem;
 }
