@@ -1,5 +1,7 @@
 # Marin Docs
 
+Read personnel regulations and the Engage Marin Playbook
+
 Marin Docs holds the County’s operational information. It uses the MarinOS Docs shell from `marin-ui`. The home page lists the Personnel Management Regulations and the Engage Marin Playbook. The standard operating procedures (`sop/`) and the Public Engagement Plan (`public-engagement-plan/`) are hidden: their pages stay in place and open by address, but the home page and its search do not list them (`HIDDEN_SOPS` and `HIDDEN_GUIDES` in `scripts/build-search-index.js`).
 
 ## Structure

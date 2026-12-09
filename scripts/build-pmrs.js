@@ -7,6 +7,9 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
+const { metaDescription } = require("../vendor/marinos/description.js");
+// The words of the home card for this set: its lede and its meta description ("Descriptions", marin-digital-standards).
+const CARD_WORDS = JSON.parse(fs.readFileSync(path.join(ROOT, "home.json"), "utf8")).cards.find((c) => c.id === "pmrs").description;
 const { renderDocNav } = require("./doc-nav.js");
 const { renderDocPager } = require("./doc-pager.js");
 const { renderDocDetails } = require("./doc-details.js");
@@ -118,7 +121,7 @@ for (const group of groups) {
       sections.map((x) => `<section id="section-${x.id}">${heading(x.id, esc(x.label))}${x.text ? paragraphs(x.text) : ""}${sectionActions(x)}</section>`).join("") +
       `<section>${heading("source", "Source")}<p><a href="${esc(source.url)}">${esc(source.name)}</a></p></section>${renderDocPager({ label: "Regulations", prev: stepLink(inOrder[inOrder.indexOf(pmr) - 1]), next: stepLink(inOrder[inOrder.indexOf(pmr) + 1]) })}</article>${toc}</div>` +
       `<script type="application/ld+json">${JSON.stringify({ "@context": context, "@graph": [pmr, ...provisions] }).replace(/</g, "\\u003c")}</script><script src="../doc-actions.js" defer></script>`;
-    fs.writeFileSync(path.join(ROOT, "pmrs", `${slug(pmr)}.html`), page(`PMR ${number(pmr)}: ${pmr.name || ""}`, pmr.description || `Personnel Management Regulation ${number(pmr)}.`, body));
+    fs.writeFileSync(path.join(ROOT, "pmrs", `${slug(pmr)}.html`), page(`PMR ${number(pmr)}: ${pmr.name || ""}`, metaDescription(pmr.description, `PMR ${number(pmr)}${pmr.name ? `: ${pmr.name}` : ""}, a Marin County personnel regulation.`), body));
     count += 1;
   }
 }
@@ -147,8 +150,8 @@ for (const group of groups) {
 const referenceGroupBox = `<section class="app-card set-group"><h2 id="reference">Reference</h2><ul><li><a href="./glossary.html">Glossary</a></li></ul></section>`;
 const groupBoxes = groups.map((g) => `<section class="app-card set-group"><h2 id="section-${g.position}">${esc(g.legislationIdentifier)}: ${esc(g.name)}</h2><ul>${refs(g).sort((a, b) => a.position - b.position).map((p) => `<li><a href="./${slug(p)}.html">PMR ${esc(number(p))}: ${esc(p.name || "")}</a></li>`).join("")}</ul></section>`).join("") + referenceGroupBox;
 const searchBox = `<marin-search mode="set" src="search.json" for="#set-groups" label="Search Personnel Management Regulations"></marin-search>`;
-fs.writeFileSync(path.join(ROOT, "pmrs/index.html"), page("Personnel Management Regulations", "The County of Marin's rules for personnel matters.",
-  `<section class="hero pmr-hero"><h1>Personnel Management Regulations</h1><p class="lede">The County of Marin's rules for personnel matters.</p><marin-actions context="page"></marin-actions></section>${searchBox}<div class="docs-grid docs-grid--2" id="set-groups">${groupBoxes}</div><section>${heading("source", "Source")}<p><a href="${esc(source.url)}">${esc(source.name)}</a></p></section>`));
+fs.writeFileSync(path.join(ROOT, "pmrs/index.html"), page("Personnel Management Regulations", CARD_WORDS,
+  `<section class="hero pmr-hero"><h1>Personnel Management Regulations</h1><p class="lede">${esc(CARD_WORDS)}</p><marin-actions context="page"></marin-actions></section>${searchBox}<div class="docs-grid docs-grid--2" id="set-groups">${groupBoxes}</div><section>${heading("source", "Source")}<p><a href="${esc(source.url)}">${esc(source.name)}</a></p></section>`));
 console.log(`wrote pmrs/index.html and ${count} regulation pages`);
 
 // Every page carries the content and referrer policy from security.json; write it onto the pages just built.

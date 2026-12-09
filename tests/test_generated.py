@@ -25,6 +25,14 @@ from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 
+
+def copy_description_inputs(copy: Path) -> None:
+    """The generators read the app description (marin.yml), the home cards (home.json) and the shell's description.js."""
+    for name in ("marin.yml", "home.json"):
+        shutil.copy(ROOT / name, copy / name)
+    (copy / "vendor/marinos").mkdir(parents=True, exist_ok=True)
+    shutil.copy(ROOT / "vendor/marinos/description.js", copy / "vendor/marinos/description.js")
+
 class _VisibleText(HTMLParser):
     """The text a page shows: everything outside script and style elements."""
 
@@ -111,6 +119,7 @@ class PageTests(unittest.TestCase):
             for script in ("build-guide.js", "guide-schema.js", "doc-nav.js", "doc-pager.js", "shell-chrome.js", "sync-security-meta.py"):
                 shutil.copy(ROOT / "scripts" / script, copy / "scripts" / script)
             shutil.copy(ROOT / "security.json", copy / "security.json")
+            copy_description_inputs(copy)
             shutil.copytree(ROOT / "schema", copy / "schema")
             for slug in guides:
                 shutil.copytree(ROOT / slug, copy / slug)
@@ -133,6 +142,7 @@ class PageTests(unittest.TestCase):
             for script in ("build-guide.js", "guide-schema.js", "doc-nav.js", "doc-pager.js", "shell-chrome.js", "sync-security-meta.py"):
                 shutil.copy(ROOT / "scripts" / script, copy / "scripts" / script)
             shutil.copy(ROOT / "security.json", copy / "security.json")
+            copy_description_inputs(copy)
             shutil.copytree(ROOT / "schema", copy / "schema")
             guide = copy / "handbook"
             (guide / "source").mkdir(parents=True)
@@ -348,6 +358,7 @@ class PageTests(unittest.TestCase):
             shutil.copy(ROOT / "scripts" / script, copy / "scripts" / script)
         shutil.copy(ROOT / "security.json", copy / "security.json")
         shutil.copy(ROOT / "index.html", copy / "index.html")
+        copy_description_inputs(copy)
         shutil.copytree(ROOT / "pmrs" / "data", copy / "pmrs" / "data")
         if change:
             manual_file, regulations_file = copy / "pmrs/data/manual.jsonld", copy / "pmrs/data/regulations.jsonld"
