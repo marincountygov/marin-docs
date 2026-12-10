@@ -14,7 +14,9 @@ const rootOf = (depth) => (depth ? "../".repeat(depth) : "./");
 const depthOf = (file) => file.split("/").length - 1;
 
 // title-heading="false": the page has its own title, which is its one h1, so the app name is plain text that still links home.
-const header = () => `<marin-app-header app-name="Marin Docs" app-description="Marin County operational information" title-heading="false"><template data-icon>${ICON}</template></marin-app-header>`;
+const { appDescription } = require("../vendor/marinos/description.js");
+const APP_DESCRIPTION = appDescription(require("path").join(__dirname, ".."));
+const header = () => `<marin-app-header app-name="Marin Docs" app-description="${APP_DESCRIPTION.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" title-heading="false"><template data-icon>${ICON}</template></marin-app-header>`;
 const info = (root) => `<marin-app-info app-name="Marin Docs" repo="marin-docs" security-src="${root}security.json" security-contact-url="${root}.well-known/security.txt"><template data-about><p>${ABOUT}</p></template></marin-app-info>`;
 const footer = () => '<marin-app-footer app-name="Marin Docs"></marin-app-footer>';
 

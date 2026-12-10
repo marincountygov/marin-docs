@@ -38,6 +38,9 @@ if (!guideSlug) {
 }
 
 const guideDir = path.join(guidesDir, guideSlug);
+const { metaDescription } = require("../vendor/marinos/description.js");
+// A guide with a home card uses the card's words as its first page's meta description ("Descriptions", marin-digital-standards).
+const HOME_CARD = (JSON.parse(fs.readFileSync(path.join(__dirname, "..", "home.json"), "utf8")).cards || []).find((c) => c.href === `./${guideSlug}/`);
 const config = JSON.parse(fs.readFileSync(path.join(guideDir, "data", "guide.json"), "utf8"));
 const schemaErrors = validate(JSON.parse(fs.readFileSync(path.join(guidesDir, "schema", "guide.schema.json"), "utf8")), config);
 if (schemaErrors.length) {
@@ -541,7 +544,7 @@ function pageShell(p, built) {
   const mainInner = STEPS_LAYOUT && p.slug === "index"
     ? `<div class="doc-steps-intro"><h1 class="doc-title">${esc(title)}</h1><p class="doc-description">${esc(built.description)}</p><p class="doc-updated">Updated recently</p>${renderDocActions(p, ".steps-main")}</div>\n${renderSteps(p)}`
     : `<div class="doc-layout">${renderOutline(p)}<article class="content"><h1 class="doc-title">${esc(title)}</h1><p class="doc-description">${esc(built.description)}</p><p class="doc-updated">Updated recently</p>${renderDocActions(p)}\n${built.body}\n${renderPager(p)}</article>${toc}</div>`;
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Marin Docs</title><link rel="icon" type="image/svg+xml" href="${FAVICON}"><meta name="description" content="${esc(built.description.slice(0, 300))}"><link rel="stylesheet" href="../docs.css"></head><body${bodyAttrs(depth)}>` +
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | Marin Docs</title><link rel="icon" type="image/svg+xml" href="${FAVICON}"><meta name="description" content="${esc(p.slug === "index" && HOME_CARD ? HOME_CARD.description : metaDescription(built.description, `${title}, a page of the ${config.name}.`))}"><link rel="stylesheet" href="../docs.css"></head><body${bodyAttrs(depth)}>` +
     shellBody(depth, mainInner) +
     `<script type="application/ld+json">${ld.replace(/</g, "\\u003c")}</script><script src="../vendor/marinos/marinos.js" defer></script><script src="../doc-actions.js" defer></script></body></html>`;
 }
