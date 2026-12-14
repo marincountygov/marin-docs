@@ -305,6 +305,18 @@ class PageTests(unittest.TestCase):
             current = re.findall(r'<a href="([^"]+)" aria-current="page"', navs[0])
             self.assertEqual(current, [page.name], f"{page.relative_to(ROOT)}: the current link is its own page")
 
+    def test_the_list_page_and_the_navigation_list_the_same_documents(self):
+        """A set's list page (#set-groups) and the left navigation of its documents link the same pages, in the same order."""
+        links = lambda html: re.findall(r'<a href="(?:\./)?([^"#]+)"', html)
+        for folder, page in (("pmrs", ROOT / "pmrs" / "pmr-1.html"), ("sop", self.listed_sop_pages()[0])):
+            index = (ROOT / folder / "index.html").read_text(encoding="utf-8")
+            cards = re.search(r'<div class="docs-grid docs-grid--2" id="set-groups">(.*?)</div>(?:<section|<!--/set-groups-->)', index, re.S)
+            self.assertTrue(cards, f"{folder}/index.html: the cards of the set")
+            nav = re.search(r'<div class="doc-nav__groups" id="doc-nav-groups">(.*?)</aside>', page.read_text(encoding="utf-8"), re.S)
+            self.assertTrue(nav, f"{page.relative_to(ROOT)}: the left navigation")
+            self.assertTrue(links(cards.group(1)), f"{folder}/index.html: the cards list documents")
+            self.assertEqual(links(cards.group(1)), links(nav.group(1)), f"{folder}: the list page and the navigation list the same documents in the same order")
+
     def test_regulations_link_to_their_neighbours(self):
         """Each PMR page ends with Previous and Next links, in the order of the manual: the first has no Previous, the last no Next."""
         pages = sorted((ROOT / "pmrs").glob("pmr-*.html"), key=lambda p: int(re.search(r"(\d+)", p.stem).group(1)))
