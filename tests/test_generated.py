@@ -389,12 +389,20 @@ class PageTests(unittest.TestCase):
         self.assertEqual(stale, [], f"These pages differ from what the generator makes; run node scripts/build-pmrs.js: {stale}")
 
     def test_last_checked_shows_only_when_the_data_has_a_date(self):
-        """No page has a Last checked row today; a date on the manual's source shows on every regulation, and a date on one regulation wins for that one."""
-        self.assertFalse([p.name for p in (ROOT / "pmrs").glob("pmr-*.html") if "Last checked" in p.read_text(encoding="utf-8")], "the data has no date yet")
+        """The pages show the date the data has (none when it has none); a date on the manual's source shows on every regulation, and a date on one regulation wins for that one."""
+        manual = json.loads((ROOT / "pmrs/data/manual.jsonld").read_text(encoding="utf-8"))["@graph"]
+        source = next(n for n in manual if n.get("@type") == "LegislationObject")
+        date = next((i["value"] for i in source.get("identifier", []) if i.get("propertyID") == "local:pmr-last-checked"), None)
+        pages = sorted((ROOT / "pmrs").glob("pmr-*.html"))
+        if date:
+            self.assertEqual([p.name for p in pages if f"<dt>Last checked</dt><dd>{date}</dd>" not in p.read_text(encoding="utf-8")], [], "every regulation shows the data's date")
+        else:
+            self.assertEqual([p.name for p in pages if "Last checked" in p.read_text(encoding="utf-8")], [], "the data has no date, so no page shows one")
 
         def whole_manual(manual, regulations):
             source = next(n for n in manual["@graph"] if n.get("@type") == "LegislationObject")
-            source.setdefault("identifier", []).append({"@type": "PropertyValue", "propertyID": "local:pmr-last-checked", "value": "2026-12-01"})
+            source["identifier"] = [i for i in source.get("identifier", []) if i.get("propertyID") != "local:pmr-last-checked"]
+            source["identifier"].append({"@type": "PropertyValue", "propertyID": "local:pmr-last-checked", "value": "2026-12-01"})
 
         copy = self.build_regulations(whole_manual)
         pages = sorted((copy / "pmrs").glob("pmr-*.html"))
