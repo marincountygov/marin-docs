@@ -2,7 +2,7 @@
 // Puts the left navigation and the previous and next links (the document set outline, scripts/doc-nav.js) into each SOP page, between <!--doc-nav--> markers,
 // and the list of SOPs with the set search into the list page (sop/index.html), between <!--set-groups--> markers ("Document set landing page", marin-ui/docs/components.md).
 // The SOP pages are written by hand, so this script is what keeps their navigation and the list page the same as the outline.
-// Only the listed SOPs (scripts/sop-list.js) are in it. A short collection is one plain list, A to Z. When it grows past about 8 documents, group it by department (see plans/DOCS-LEFTNAV-PLAN.md).
+// Only the listed SOPs (scripts/sop-list.js) are in it. A short collection is one plain list, A to Z. When it grows past about 8 documents, group it by department ("Document set outline", marin-ui/docs/components.md).
 //
 //   node scripts/build-sop-nav.js           write the navigation into each SOP page
 //   node scripts/build-sop-nav.js --check   fail if a page is out of date
