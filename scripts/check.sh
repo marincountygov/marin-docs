@@ -46,6 +46,8 @@ python3 "$ROOT_DIR/vendor/marinos/audit-actions.py" "$ROOT_DIR" --fail
 python3 "$ROOT_DIR/vendor/marinos/audit-descriptions.py" "$ROOT_DIR" --fail
 # No chart library: the shell draws every chart (App Shell 3.13.0).
 python3 "$ROOT_DIR/vendor/marinos/audit-charts.py" "$ROOT_DIR" --fail
+# Every MarinOS address comes from the catalog (App Shell 3.14.0); this lists one written by hand and must list nothing.
+python3 "$ROOT_DIR/vendor/marinos/audit-hosts.py" "$ROOT_DIR" --fail
 # Search comes from <marin-search> (App Shell 2.26.0); this lists search code of the app's own and must list nothing.
 python3 "$ROOT_DIR/vendor/marinos/audit-search.py" "$ROOT_DIR" --fail
 # The Engage Marin Playbook uses the steps layout; its steps come from the shell.

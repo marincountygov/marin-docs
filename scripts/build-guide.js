@@ -38,6 +38,16 @@ if (!guideSlug) {
 }
 
 const guideDir = path.join(guidesDir, guideSlug);
+// Another MarinOS site's address (`https://<host>/<catalog id>/<rest>`) is taken from the catalog copy the App Shell ships,
+// and the link names the site (data-marin-site), so the shell follows it if the site moves. Guide pages are one folder
+// down, so the relative fallback climbs out of this app's folder. Data IDs (`<site>/id/...`) are names and stay.
+const SITES = new Map(JSON.parse(fs.readFileSync(path.join(__dirname, "..", "vendor", "marinos", "sites.json"), "utf8")).map((s) => [s.id, s.url]));
+function siteLink(url) {
+  const match = /^https?:\/\/[^/]+\/([a-z0-9-]+)\/(.*)$/.exec(url);
+  if (!match || !SITES.has(match[1]) || match[2].startsWith("id/")) return { url, attrs: `href="${url}"` };
+  const [, id, rest] = match;
+  return { url: SITES.get(id) + rest, attrs: `href="../../${id}/${rest.replace(/&/g, "&amp;")}" data-marin-site="${id}"` };
+}
 const { metaDescription } = require("../vendor/marinos/description.js");
 // A guide with a home card uses the card's words as its first page's meta description ("Descriptions", marin-digital-standards).
 const HOME_CARD = (JSON.parse(fs.readFileSync(path.join(__dirname, "..", "home.json"), "utf8")).cards || []).find((c) => c.href === `./${guideSlug}/`);
@@ -366,7 +376,7 @@ function buildPage(p, options = {}) {
   } else if (p.generated === "links") {
     description = p.linkPage.description;
     parts.push(`<ul class="guide-quick-links">${p.linkPage.links.map((key) => config.links[key])
-      .map((l) => `<li><a href="${l.url}"><span class="guide-quick-links__question">${esc(l.label)}</span><span class="guide-quick-links__text">${esc(l.description)}</span><span class="guide-quick-links__text">${esc(new URL(l.url).host + new URL(l.url).pathname.replace(/\/$/, ""))}</span></a></li>`)
+      .map((l) => { const link = siteLink(l.url); return `<li><a ${link.attrs}><span class="guide-quick-links__question">${esc(l.label)}</span><span class="guide-quick-links__text">${esc(l.description)}</span><span class="guide-quick-links__text">${esc(new URL(link.url).host + new URL(link.url).pathname.replace(/\/$/, ""))}</span></a></li>`; })
       .join("")}</ul>`);
   } else {
     const first = intro[0];

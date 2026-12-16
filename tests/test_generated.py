@@ -27,11 +27,12 @@ from urllib.parse import unquote, urlparse
 
 
 def copy_description_inputs(copy: Path) -> None:
-    """The generators read the app description (marin.yml), the home cards (home.json) and the shell's description.js."""
+    """The generators read the app description (marin.yml), the home cards (home.json), the shell's description.js and its catalog copy (sites.json)."""
     for name in ("marin.yml", "home.json"):
         shutil.copy(ROOT / name, copy / name)
     (copy / "vendor/marinos").mkdir(parents=True, exist_ok=True)
     shutil.copy(ROOT / "vendor/marinos/description.js", copy / "vendor/marinos/description.js")
+    shutil.copy(ROOT / "vendor/marinos/sites.json", copy / "vendor/marinos/sites.json")
 
 class _VisibleText(HTMLParser):
     """The text a page shows: everything outside script and style elements."""
