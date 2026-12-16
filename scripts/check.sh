@@ -44,6 +44,8 @@ python3 "$ROOT_DIR/vendor/marinos/audit-links.py" "$ROOT_DIR" --fail
 # Copy, Download, Share, Bookmark, Print, RSS and Expand come from <marin-actions> on every page (App Shell 2.21.0); it must list nothing.
 python3 "$ROOT_DIR/vendor/marinos/audit-actions.py" "$ROOT_DIR" --fail
 python3 "$ROOT_DIR/vendor/marinos/audit-descriptions.py" "$ROOT_DIR" --fail
+# No chart library: the shell draws every chart (App Shell 3.13.0).
+python3 "$ROOT_DIR/vendor/marinos/audit-charts.py" "$ROOT_DIR" --fail
 # Search comes from <marin-search> (App Shell 2.26.0); this lists search code of the app's own and must list nothing.
 python3 "$ROOT_DIR/vendor/marinos/audit-search.py" "$ROOT_DIR" --fail
 # The Engage Marin Playbook uses the steps layout; its steps come from the shell.
