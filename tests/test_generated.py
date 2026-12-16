@@ -428,12 +428,18 @@ class PageTests(unittest.TestCase):
         def local(node, key):
             return next((i["value"] for i in node.get("identifier", []) if i.get("propertyID") == f"local:pmr-{key}-as-written"), None)
 
+        def checked(node):
+            return next((i["value"] for i in node.get("identifier", []) if i.get("propertyID") == "local:pmr-last-checked"), None)
+
+        manual = json.loads((ROOT / "pmrs" / "data" / "manual.jsonld").read_text(encoding="utf-8"))["@graph"]
+        source = next(n for n in manual if n.get("@type") == "LegislationObject")
+
         for node in chapters:
             number = node["legislationIdentifier"].replace("PMR", "").strip()
             html = (ROOT / "pmrs" / f"pmr-{number}.html").read_text(encoding="utf-8")
             expected = [(t, v) for t, v in [("Effective", local(node, "effective-date")), ("Applies from", node.get("legislationDateOfApplicability")),
                                             ("Version dated", node.get("legislationDateVersion")), ("Prepared by", local(node, "prepared-by")),
-                                            ("Approved by", local(node, "approved-by"))] if v]
+                                            ("Approved by", local(node, "approved-by")), ("Last checked", checked(node) or checked(source))] if v]
             block = re.search(r'<section class="doc-details".*?</section>', html, re.S)
             if not expected:
                 self.assertIsNone(block, f"PMR {number}: no data, no block")
