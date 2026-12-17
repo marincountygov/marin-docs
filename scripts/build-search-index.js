@@ -75,7 +75,8 @@ entries.push(...guides.sort(byName));
 // PMRs: the chapter, then each numbered section, opened at its heading.
 const regs = JSON.parse(read("pmrs/data/regulations.jsonld"))["@graph"];
 const sectionText = new Map();
-for (const r of regs) if (r.codificationLevel === "section") sectionText.set(r["@id"], r.text || "");
+// Keyed by the end of the ID ("pmr-5/5.3"), so the ID address (marin-data's id-base.json) is never typed here.
+for (const r of regs) if (r.codificationLevel === "section") sectionText.set(r["@id"].split("/regulation/").pop(), r.text || "");
 const pmrs = [];
 for (const file of pages("pmrs").filter((f) => /pmr-\d+\.html$/.test(f))) {
   const html = read(file);
@@ -89,7 +90,7 @@ for (const file of pages("pmrs").filter((f) => /pmr-\d+\.html$/.test(f))) {
     const [, id, heading] = m;
     const label = text(heading); // "5.3 Probationary Period"
     const dotted = id.replace("-", ".");
-    const body = sectionText.get(`https://marincountygov.github.io/marin-data/id/regulation/pmr-${number}/${dotted}`) || "";
+    const body = sectionText.get(`pmr-${number}/${dotted}`) || "";
     pmrs.push({ k: "PMR", n: `PMR ${label}`, a: [`PMR ${dotted}`], d: clip(body.replace(/\s+/g, " ").replace(/^[A-Z]\.\s*/, "")) || `Section of PMR ${number}`, h: `${file}#${id}` });
   }
 }
@@ -130,7 +131,7 @@ for (const e of pmrs) {
   if (!id) { pmrSet.push({ n: e.n, p: "", h: name, t: norm(e.d) }); continue; }
   const dotted = id.replace("-", ".");
   const number = (name.match(/pmr-(\d+)/) || [])[1];
-  const full = sectionText.get(`https://marincountygov.github.io/marin-data/id/regulation/pmr-${number}/${dotted}`) || "";
+  const full = sectionText.get(`pmr-${number}/${dotted}`) || "";
   const chapter = pmrs.find((x) => x.h === file);
   pmrSet.push({ n: e.n, p: chapter ? chapter.n : "", h: `${name}#${id}`, t: norm(full) });
 }
