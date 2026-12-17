@@ -201,6 +201,13 @@
   }
 }
 
+/* On a phone the outline, "On this page" and the document sit closer together. */
+@media (max-width: 720px) {
+  .doc-layout {
+    gap: 1rem;
+  }
+}
+
 /* A table in a guide fits a narrow screen: a word too long for its column wraps. */
 @media (max-width: 48rem) {
   .step-box th,
