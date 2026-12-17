@@ -95,6 +95,40 @@
   }
 }
 
+/* On a phone the outline starts closed (doc-nav-toggle.js): a button at the top names the set and the document being read, and
+   opens the rest. The button is the shell's "On this page" button (.toc__toggle), hidden on wider screens, where the outline is
+   always open. Without JavaScript there is no button and the outline stays open. */
+.doc-nav__toggle-words {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.doc-nav__toggle-set {
+  font-weight: 700;
+}
+
+.doc-nav__toggle-current {
+  color: var(--app-muted);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 720px) {
+  .doc-nav[data-doc-nav] .doc-nav__toggle {
+    display: flex;
+  }
+
+  .doc-nav[data-doc-nav="closed"] > :not(.doc-nav__toggle) {
+    display: none;
+  }
+
+  .doc-nav[data-doc-nav="open"] .doc-nav__toggle {
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--app-border);
+  }
+}
+
 /* Previous and next links at the foot of a document (scripts/doc-pager.js). */
 .doc-pager {
   display: flex;

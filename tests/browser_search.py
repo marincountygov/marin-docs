@@ -148,6 +148,13 @@ def run(page, base):
     page.set_viewport_size({"width": 320, "height": 700})
     for address in ("", "search.html?q=health", "pmrs/", "pmrs/pmr-35.html"):
         page.goto(base + address)
+        toggle = page.locator(".doc-nav__toggle")
+        if toggle.count():
+            # On a phone the outline starts closed behind a button that names the set and the document; it opens the search too.
+            require(toggle.get_attribute("aria-expanded") == "false" and not page.is_visible("#doc-nav-groups"), f"{address}: the outline starts closed on a phone")
+            require("PMR 35" in toggle.inner_text(), f"{address}: the closed outline names the document being read")
+            toggle.click()
+            require(toggle.get_attribute("aria-expanded") == "true" and page.is_visible("#doc-nav-groups"), f"{address}: the button opens the outline")
         page.get_by_role("searchbox", name="Search").fill("health")
         searched(page, "health")
         require(page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), f"No horizontal scroll at 320 px: {address or 'home'}")
